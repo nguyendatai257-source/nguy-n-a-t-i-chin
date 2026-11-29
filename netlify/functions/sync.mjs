@@ -34,7 +34,9 @@ export default async (req) => {
   const store = getStore('tys-sync');
 
   if (body.action === 'get') {
-    const rec = await store.get(key, { type: 'json' });
+    // consistency 'strong': bắt buộc. Mặc định là nhất quán lỏng, máy vừa đẩy
+    // lên mà máy kia đọc phải bản cũ thì nó tưởng mình mới hơn và ghi đè mất.
+    const rec = await store.get(key, { type: 'json', consistency: 'strong' });
     return json(rec ? { t: rec.t, data: rec.data } : { t: 0, data: null });
   }
 
