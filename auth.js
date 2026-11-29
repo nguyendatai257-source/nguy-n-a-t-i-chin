@@ -39,7 +39,7 @@
           <input class="input" type="password" data-f="password" autocomplete="current-password" placeholder="ít nhất 6 ký tự" />
         </label>
         <div data-msg class="fs-sm" style="min-height:20px;color:var(--bad)"></div>
-        <button class="btn primary big" data-go type="button">Đăng nhập</button>
+        <button class="btn primary big" data-tys-submit type="button">Đăng nhập</button>
         <div class="fs-xs muted" style="text-align:center">
           Dữ liệu học của bạn được đồng bộ riêng theo tài khoản này.<br>
           Máy nào đăng nhập cũng có đủ từ vựng và tiến độ.
@@ -54,7 +54,7 @@
     const el = m.el;
     const $f = n => el.querySelector(`[data-f="${n}"]`);
     const msg = el.querySelector('[data-msg]');
-    const go = el.querySelector('[data-go]');
+    const go = el.querySelector('[data-tys-submit]');
     let mode = 'login';
 
     el.querySelectorAll('[data-tab]').forEach(b => {
