@@ -1,0 +1,18 @@
+# Cloudflare Pages và Netlify đều đọc file này. GitHub Pages bỏ qua (không sao).
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/pwa.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/audio-list.json
+  Cache-Control: no-cache
+# Không đặt immutable: nếu sau này thay file âm thanh, trình duyệt vẫn lấy được bản mới.
+/audio/*
+  Cache-Control: public, max-age=604800
+/img/*
+  Cache-Control: public, max-age=604800
+/icons/*
+  Cache-Control: public, max-age=604800

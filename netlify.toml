@@ -1,0 +1,4 @@
+# Cấu hình sẵn để Netlify khỏi hỏi: site là tĩnh, không cần build, gốc là thư mục này.
+[build]
+  publish = "."
+  command = ""
