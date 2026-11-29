@@ -1,4 +1,5 @@
-# Cấu hình sẵn để Netlify khỏi hỏi: site là tĩnh, không cần build, gốc là thư mục này.
+# Site tĩnh, không cần build. Hàm đồng bộ nằm trong netlify/functions.
 [build]
   publish = "."
   command = ""
+  functions = "netlify/functions"

@@ -4427,7 +4427,7 @@ function renderResult(el, session) {
    ========================================================================== */
 const SITE_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
 const SYNC_BUILTIN_KEY = ''; // chỉ bản trên máy tính có chìa khóa thật; bản đưa lên mạng để trống
-const SYNC_URL = '';
+const SYNC_URL = '/api/sync';
 const Sync = {
   btn: null, timer: 0, busy: false,
   key() { try { return localStorage.getItem('vocastudio.syncKey') || ''; } catch (e) { return ''; } },
