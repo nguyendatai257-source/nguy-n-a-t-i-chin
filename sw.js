@@ -9,7 +9,7 @@
  * chắc chắn nhất.
  * Chỉ đổi AUDIO_VERSION khi thay file trong thư mục audio/.
  */
-const SHELL_VERSION = '4';
+const SHELL_VERSION = '5';
 const AUDIO_VERSION = '1';
 
 const SHELL_CACHE = `tys-shell-v${SHELL_VERSION}`;
@@ -17,7 +17,7 @@ const AUDIO_CACHE = `tys-audio-v${AUDIO_VERSION}`;
 
 // Thiếu một trong các file này thì app coi như hỏng -> để lần cài đặt thất bại,
 // service worker cũ vẫn tiếp tục phục vụ.
-const CRITICAL = ['./index.html', './pwa.js'];
+const CRITICAL = ['./index.html', './pwa.js', './auth.js'];
 const OPTIONAL = [
   './mascot.js',
   './characters.json',
