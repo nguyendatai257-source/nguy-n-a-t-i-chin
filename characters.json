@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "_huongDan": "Thêm nhân vật mới: tạo thư mục characters/<id>/sheet.png rồi thêm một mục vào mảng dưới. frameW/frameH là kích thước MỘT khung trong sprite sheet, frames là tổng số khung, scale là số lần phóng to khi hiện trên màn hình.",
+  "characters": [
+    {
+      "id": "hamster",
+      "name": "Chuột hamster",
+      "sheet": "characters/hamster/sheet.png",
+      "frameW": 32,
+      "frameH": 38,
+      "scale": 3,
+      "frames": 14,
+      "anim": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fps": 9
+        },
+        "idle": {
+          "frames": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "fps": 2.6
+        },
+        "jump": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "id": "meo",
+      "name": "Mèo xám",
+      "sheet": "characters/meo/sheet.png",
+      "frameW": 96,
+      "frameH": 114,
+      "scale": 1,
+      "frames": 14,
+      "anim": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fps": 8
+        },
+        "idle": {
+          "frames": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "fps": 2.4
+        },
+        "jump": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "id": "tho",
+      "name": "Thỏ trắng",
+      "sheet": "characters/tho/sheet.png",
+      "frameW": 96,
+      "frameH": 114,
+      "scale": 1,
+      "frames": 14,
+      "anim": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fps": 8
+        },
+        "idle": {
+          "frames": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "fps": 2.4
+        },
+        "jump": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "id": "gautruc",
+      "name": "Gấu trúc",
+      "sheet": "characters/gautruc/sheet.png",
+      "frameW": 96,
+      "frameH": 114,
+      "scale": 1,
+      "frames": 14,
+      "anim": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fps": 8
+        },
+        "idle": {
+          "frames": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "fps": 2.4
+        },
+        "jump": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "id": "cao",
+      "name": "Cáo lửa",
+      "sheet": "characters/cao/sheet.png",
+      "frameW": 96,
+      "frameH": 114,
+      "scale": 1,
+      "frames": 14,
+      "anim": {
+        "walk": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fps": 8
+        },
+        "idle": {
+          "frames": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "fps": 2.4
+        },
+        "jump": {
+          "frames": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      }
+    }
+  ]
+}
