@@ -518,6 +518,17 @@
       if (fVid.webkitSetPresentationMode) {          // Safari, iPhone
         fVid.webkitSetPresentationMode('picture-in-picture');
         if (panel) panel.classList.remove('on');
+        // Safari không báo lỗi khi từ chối, nó chỉ lặng thinh. Kiểm lại sau một
+        // nhịp và nói rõ cho người dùng thay vì để họ tưởng app hỏng.
+        setTimeout(() => {
+          const vao = fVid.webkitPresentationMode === 'picture-in-picture' ||
+                      !!document.pictureInPictureElement;
+          if (vao) return;
+          cancelAnimationFrame(fRaf); fRaf = 0;
+          keu(fVid.videoWidth
+            ? 'iPhone không cho khung nổi hiện hình do app tự vẽ. Dùng nút 🔔 để được nhắc bằng thông báo.'
+            : 'Safari trên iPhone chưa phát được hình do app tự vẽ (lỗi WebKit còn mở). Dùng nút 🔔 để được nhắc bằng thông báo.');
+        }, 1400);
         return;
       }
       if (fVid.requestPictureInPicture) {            // Chrome, Edge
