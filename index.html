@@ -4501,7 +4501,11 @@ const SITE_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
 const SYNC_BUILTIN_KEY = ''; // chỉ bản trên máy tính có chìa khóa thật; bản đưa lên mạng để trống
 // Bản web chạy cùng gốc nên dùng đường dẫn tương đối (không dính CORS). Bản desktop chạy từ ổ cứng (file://) nên phải gọi địa chỉ đầy đủ.
 const SYNC_API_HOST = 'https://tys-hoc-tu-vung.netlify.app';
-const SYNC_URL = location.protocol.indexOf('http') === 0 ? '/api/sync' : SYNC_API_HOST + '/api/sync';
+// Tài khoản và đồng bộ vẫn chạy trên Netlify, còn giao diện có thể nằm ở chỗ
+// khác (Cloudflare Pages, mở từ ổ cứng…). Nên chỉ gọi đường dẫn tương đối khi
+// trang đang chạy ngay trên Netlify; còn lại gọi thẳng tên miền đầy đủ.
+const onNetlify = location.hostname === 'tys-hoc-tu-vung.netlify.app';
+const SYNC_URL = (onNetlify ? '' : SYNC_API_HOST) + '/api/sync';
 const Sync = {
   btn: null, timer: 0, busy: false,
   key() { try { return localStorage.getItem('vocastudio.syncKey') || ''; } catch (e) { return ''; } },

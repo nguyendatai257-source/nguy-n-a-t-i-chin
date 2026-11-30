@@ -16,7 +16,8 @@
   const drop = k => { try { localStorage.removeItem(k); } catch { /* bỏ qua */ } };
 
   async function api(body) {
-    const base = location.protocol.indexOf('http') === 0 ? '' : 'https://tys-hoc-tu-vung.netlify.app';
+    // Máy chủ tài khoản ở Netlify; giao diện có thể nằm nơi khác.
+    const base = location.hostname === 'tys-hoc-tu-vung.netlify.app' ? '' : 'https://tys-hoc-tu-vung.netlify.app';
     const r = await fetch(base + '/api/auth', { method: 'POST', body: JSON.stringify(body) });
     const j = await r.json();
     if (j.error) throw new Error(j.error);

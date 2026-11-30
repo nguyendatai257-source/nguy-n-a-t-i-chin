@@ -12,7 +12,8 @@
 
   const read = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
   const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* bỏ qua */ } };
-  const base = () => (location.protocol.indexOf('http') === 0 ? '' : 'https://tys-hoc-tu-vung.netlify.app');
+  // Máy chủ thông báo ở Netlify; giao diện có thể nằm nơi khác.
+  const base = () => (location.hostname === 'tys-hoc-tu-vung.netlify.app' ? '' : 'https://tys-hoc-tu-vung.netlify.app');
 
   const api = async (body) => {
     const r = await fetch(base() + '/api/push', { method: 'POST', body: JSON.stringify({ ...body, key: read(KEY) }) });
