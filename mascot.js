@@ -102,9 +102,17 @@
     fab.title = 'Bạn đồng hành';
     fab.setAttribute('aria-label', 'Bạn đồng hành');
     document.body.appendChild(fab);
-    fab.addEventListener('click', e => { e.stopPropagation(); panel.classList.toggle('on'); });
+    // prepFloat ngay tại cú chạm mở bảng: lúc bấm "Thả ra màn hình" thì video
+    // đã chạy sẵn, chỉ còn một lệnh đồng bộ nên Safari vẫn tính là cử chỉ hợp lệ.
+    fab.addEventListener('click', e => {
+      e.stopPropagation(); panel.classList.toggle('on');
+      if (panel.classList.contains('on')) prepFloat();
+    });
 
-    el.addEventListener('click', () => panel.classList.toggle('on'));
+    el.addEventListener('click', () => {
+      panel.classList.toggle('on');
+      if (panel.classList.contains('on')) prepFloat();
+    });
     document.addEventListener('click', e => {
       if (!panel.contains(e.target) && e.target !== el && e.target !== fab) panel.classList.remove('on');
     });
@@ -471,43 +479,58 @@
     if (a && a.ui && a.ui.toast) a.ui.toast(msg, loai || 'error'); else say(msg);
   }
 
-  /** Thả nhân vật ra khung nổi. Phải gọi thẳng từ cú chạm của người dùng. */
-  function openFloat() {
-    if (!fCv) {
-      fCv = document.createElement('canvas');
-      fCv.width = 640; fCv.height = 220;
-      fVid = document.createElement('video');
-      fVid.muted = true; fVid.defaultMuted = true; fVid.autoplay = true;
-      fVid.setAttribute('muted', ''); fVid.setAttribute('playsinline', '');
-      fVid.playsInline = true;
-      fVid.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0';
-      document.body.appendChild(fVid);
-      fVid.addEventListener('leavepictureinpicture', () => {
-        cancelAnimationFrame(fRaf); fRaf = 0;
-      });
-    }
+  /** Dựng sẵn canvas + video và cho chạy. Gọi lúc MỞ BẢNG, không phải lúc bấm
+   *  nút: Safari chỉ cho mở khung nổi ngay trong cú chạm, mà chờ video chạy
+   *  xong rồi mới gọi thì cú chạm đã hết hiệu lực ("not triggered by a user
+   *  activation"). Chuẩn bị trước thì lúc bấm chỉ còn một lệnh đồng bộ. */
+  function prepFloat() {
+    if (fCv) { if (fVid && fVid.paused) fVid.play().catch(() => {}); return; }
+    if (!document.createElement('canvas').captureStream) return;
+    fCv = document.createElement('canvas');
+    fCv.width = 640; fCv.height = 220;
+    fVid = document.createElement('video');
+    fVid.muted = true; fVid.defaultMuted = true; fVid.autoplay = true;
+    fVid.setAttribute('muted', ''); fVid.setAttribute('playsinline', '');
+    fVid.setAttribute('autoplay', ''); fVid.playsInline = true;
+    fVid.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0';
+    document.body.appendChild(fVid);
+    fVid.addEventListener('leavepictureinpicture', () => { cancelAnimationFrame(fRaf); fRaf = 0; });
+    fVid.addEventListener('webkitpresentationmodechanged', () => {
+      if (fVid.webkitPresentationMode === 'inline') { cancelAnimationFrame(fRaf); fRaf = 0; }
+    });
     if (!curWord) nextWord();
-    if (!fCv.captureStream) { keu('Trình duyệt này không hỗ trợ cửa sổ nổi'); return; }
-
     fLast = performance.now();
     cancelAnimationFrame(fRaf);
-    drawFloat(fLast);                       // vẽ sẵn một khung để video có nội dung
+    drawFloat(fLast);                      // có nội dung trước khi gắn luồng
+    try { fVid.srcObject = fCv.captureStream(12); } catch (e) { fCv = null; return; }
+    fVid.play().catch(() => {});
+  }
 
-    if (!fVid.srcObject) {
-      try { fVid.srcObject = fCv.captureStream(12); }
-      catch (e) { keu('Không tạo được luồng hình: ' + e.message); return; }
+  /** Thả nhân vật ra khung nổi. Toàn bộ thân hàm phải chạy đồng bộ. */
+  function openFloat() {
+    prepFloat();
+    if (!fCv || !fVid) { keu('Trình duyệt này không hỗ trợ cửa sổ nổi'); return; }
+    if (!curWord) nextWord();
+    if (!fRaf) { fLast = performance.now(); drawFloat(fLast); }
+    fVid.play().catch(() => {});           // không chờ: chờ là mất cú chạm
+
+    try {
+      if (fVid.webkitSetPresentationMode) {          // Safari, iPhone
+        fVid.webkitSetPresentationMode('picture-in-picture');
+        if (panel) panel.classList.remove('on');
+        return;
+      }
+      if (fVid.requestPictureInPicture) {            // Chrome, Edge
+        fVid.requestPictureInPicture()
+          .then(() => { if (panel) panel.classList.remove('on'); })
+          .catch(e => { cancelAnimationFrame(fRaf); fRaf = 0; keu('Không mở được: ' + (e && e.message || e)); });
+        return;
+      }
+      keu('Máy này không có chế độ cửa sổ nổi');
+    } catch (e) {
+      cancelAnimationFrame(fRaf); fRaf = 0;
+      keu('Không mở được: ' + (e && e.message || e));
     }
-
-    const vao = () => {
-      if (fVid.requestPictureInPicture) return fVid.requestPictureInPicture();
-      if (fVid.webkitSetPresentationMode) return fVid.webkitSetPresentationMode('picture-in-picture');
-      throw new Error('máy này không có chế độ cửa sổ nổi');
-    };
-    const p = fVid.play();
-    (p && p.then ? p : Promise.resolve())
-      .then(vao)
-      .then(() => { if (panel) panel.classList.remove('on'); })
-      .catch(e => { cancelAnimationFrame(fRaf); keu('Không mở được cửa sổ nổi: ' + (e && e.message || e)); });
   }
 
   /* Trang Từ vựng gọi vào đây khi bấm "Cho bạn đồng hành nhắc". */
