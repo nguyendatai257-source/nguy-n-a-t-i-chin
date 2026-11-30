@@ -420,6 +420,7 @@
    * đường canvas→video là đường duy nhất Safari iOS đi được.
    */
   let fCv = null, fVid = null, fRaf = 0, sheetImg = null, fFi = 0, fFt = 0, fLast = 0;
+  const FLOAT_MP4 = 'float/ninja.mp4';   // video dựng sẵn cho iPhone
 
   function preloadSheet(c) {
     const im = new Image();
@@ -484,7 +485,24 @@
    *  xong rồi mới gọi thì cú chạm đã hết hiệu lực ("not triggered by a user
    *  activation"). Chuẩn bị trước thì lúc bấm chỉ còn một lệnh đồng bộ. */
   function prepFloat() {
-    if (fCv) { if (fVid && fVid.paused) fVid.play().catch(() => {}); return; }
+    if (fVid) { if (fVid.paused) fVid.play().catch(() => {}); return; }
+
+    // Safari/iPhone: canvas không vào được khung nổi (lỗi WebKit 181663),
+    // nhưng video thật thì vào bình thường — nên dùng file dựng sẵn.
+    if (document.createElement('video').webkitSetPresentationMode) {
+      fVid = document.createElement('video');
+      fVid.src = FLOAT_MP4;
+      fVid.loop = true; fVid.muted = true; fVid.defaultMuted = true;
+      fVid.setAttribute('muted', ''); fVid.setAttribute('playsinline', '');
+      fVid.setAttribute('loop', ''); fVid.playsInline = true;
+      fVid.preload = 'auto';
+      fVid.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0';
+      document.body.appendChild(fVid);
+      fVid.addEventListener('webkitpresentationmodechanged', () => {});
+      fVid.play().catch(() => {});
+      return;
+    }
+
     if (!document.createElement('canvas').captureStream) return;
     fCv = document.createElement('canvas');
     fCv.width = 640; fCv.height = 220;
@@ -502,16 +520,18 @@
     fLast = performance.now();
     cancelAnimationFrame(fRaf);
     drawFloat(fLast);                      // có nội dung trước khi gắn luồng
-    try { fVid.srcObject = fCv.captureStream(12); } catch (e) { fCv = null; return; }
+    try { fVid.srcObject = fCv.captureStream(12); } catch (e) { fCv = null; fVid = null; return; }
     fVid.play().catch(() => {});
   }
 
   /** Thả nhân vật ra khung nổi. Toàn bộ thân hàm phải chạy đồng bộ. */
   function openFloat() {
     prepFloat();
-    if (!fCv || !fVid) { keu('Trình duyệt này không hỗ trợ cửa sổ nổi'); return; }
-    if (!curWord) nextWord();
-    if (!fRaf) { fLast = performance.now(); drawFloat(fLast); }
+    if (!fVid) { keu('Trình duyệt này không hỗ trợ cửa sổ nổi'); return; }
+    if (fCv) {                              // đường canvas: cần vẽ liên tục
+      if (!curWord) nextWord();
+      if (!fRaf) { fLast = performance.now(); drawFloat(fLast); }
+    }
     fVid.play().catch(() => {});           // không chờ: chờ là mất cú chạm
 
     try {
@@ -526,8 +546,8 @@
           if (vao) return;
           cancelAnimationFrame(fRaf); fRaf = 0;
           keu(fVid.videoWidth
-            ? 'iPhone không cho khung nổi hiện hình do app tự vẽ. Dùng nút 🔔 để được nhắc bằng thông báo.'
-            : 'Safari trên iPhone chưa phát được hình do app tự vẽ (lỗi WebKit còn mở). Dùng nút 🔔 để được nhắc bằng thông báo.');
+            ? 'iPhone từ chối mở khung nổi. Thử lại, hoặc dùng nút 🔔 để được nhắc bằng thông báo.'
+            : 'Chưa tải xong video cho khung nổi. Đợi vài giây rồi bấm lại.');
         }, 1400);
         return;
       }

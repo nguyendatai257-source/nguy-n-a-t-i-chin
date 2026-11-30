@@ -9,7 +9,7 @@
  * chắc chắn nhất.
  * Chỉ đổi AUDIO_VERSION khi thay file trong thư mục audio/.
  */
-const SHELL_VERSION = '16';
+const SHELL_VERSION = '17';
 const AUDIO_VERSION = '1';
 
 const SHELL_CACHE = `tys-shell-v${SHELL_VERSION}`;
@@ -85,6 +85,10 @@ self.addEventListener('fetch', event => {
   let url;
   try { url = new URL(req.url); } catch { return; }
   if (url.origin !== self.location.origin) return; // YouTube, CDN… để trình duyệt tự lo
+
+  // Video khung nổi: để trình duyệt tự lo. Safari xin từng đoạn bằng Range,
+  // mà đi qua cache rồi trả nguyên bài 200 là video không chạy.
+  if (url.pathname.includes('/float/')) return;
 
   if (url.pathname.includes('/audio/')) {
     event.respondWith(audio(req, url));
