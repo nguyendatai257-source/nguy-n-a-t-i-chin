@@ -106,11 +106,23 @@
       body: `<div class="vstack" style="gap:12px">
         <div>Đang đăng nhập: <b>${esc(email || 'tài khoản của bạn')}</b></div>
         <button class="btn primary" data-now type="button">Đồng bộ ngay</button>
+        <button class="btn" data-day type="button">Đẩy dữ liệu máy này lên</button>
+        <div class="fs-xs muted">Dùng khi máy này có dữ liệu đúng mà máy khác chưa thấy.
+          Bản trên mạng sẽ bị thay bằng dữ liệu của máy này.</div>
         <button class="btn" data-out type="button">Đăng xuất máy này</button>
         <div class="fs-xs muted">Đăng xuất chỉ gỡ máy này khỏi đồng bộ. Dữ liệu trên máy vẫn còn nguyên.</div>
       </div>`,
     });
     m.el.querySelector('[data-now]').onclick = () => { m.close(); Sync.pull(); };
+    m.el.querySelector('[data-day]').onclick = async () => {
+      const soTu = (Store.data.words || []).length;
+      if (!await confirmDialog(
+        `Đẩy ${soTu} từ của máy này lên và ghi đè bản trên mạng?`,
+        { ok: 'Đẩy lên', danger: true })) return;
+      m.close();
+      try { await Sync.push(); toast(`Đã đẩy ${soTu} từ lên. Máy khác bấm Đồng bộ ngay là có.`); }
+      catch (e) { toast('Không đẩy được: ' + e.message, 'error'); }
+    };
     m.el.querySelector('[data-out]').onclick = async () => {
       const t = read(KEY);
       m.close();
