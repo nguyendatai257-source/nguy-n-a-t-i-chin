@@ -137,6 +137,13 @@
     minIn.oninput = e => { box.querySelector('[data-bd-out]').textContent = e.target.value; };
     minIn.onchange = e => { saveConf({ buddyIntervalMin: Number(e.target.value) }); startWordCycle(); };
 
+    const noi = document.createElement('button');
+    noi.textContent = '📺 Thả ra màn hình';
+    noi.title = 'Mở nhân vật trong khung nổi, hiện đè lên các ứng dụng khác';
+    noi.style.cssText = 'width:100%;margin-top:9px';
+    noi.onclick = openFloat;
+    panel.appendChild(noi);
+
     const off = document.createElement('button');
     off.textContent = 'Ẩn linh vật';
     off.style.marginTop = '8px';
@@ -146,6 +153,7 @@
 
   function apply(c) {
     cur = c;
+    preloadSheet(c);                               // sẵn sàng cho khung nổi
     const scale = c.scale || 1;
     const w = c.frameW * scale, h = c.frameH * scale;
     el.style.backgroundImage = `url('${c.sheet}')`;
@@ -372,6 +380,112 @@
         draw();
       }
     });
+  }
+
+  /* ------------------------------------------------ cửa sổ nổi (thử nghiệm)
+   * iPhone không cho ứng dụng vẽ đè lên màn hình hay lên app khác. Thứ duy
+   * nhất nổi được trên mọi ứng dụng là khung video Picture-in-Picture. Nên ta
+   * vẽ nhân vật + bảng từ vào một canvas, biến canvas thành luồng video, rồi
+   * đẩy luồng đó vào khung PiP. Chrome máy tính có API riêng gọn hơn, nhưng
+   * đường canvas→video là đường duy nhất Safari iOS đi được.
+   */
+  let fCv = null, fVid = null, fRaf = 0, sheetImg = null, fFi = 0, fFt = 0, fLast = 0;
+
+  function preloadSheet(c) {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => { sheetImg = im; };
+    im.onerror = () => { sheetImg = null; };
+    im.src = c.sheet;
+  }
+
+  function cut(g, text, max) {
+    let s = String(text || '');
+    while (s && g.measureText(s).width > max) s = s.slice(0, -1);
+    return s === String(text || '') ? s : s.slice(0, -1) + '…';
+  }
+
+  function drawFloat(t) {
+    fRaf = requestAnimationFrame(drawFloat);
+    const g = fCv.getContext('2d'), W = fCv.width, H = fCv.height;
+    g.fillStyle = '#fffdf3';
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#7a5230'; g.lineWidth = 8;
+    g.strokeRect(4, 4, W - 8, H - 8);
+
+    let x0 = 24;
+    if (sheetImg && cur) {
+      const a = cur.anim || {}, set = a.walk || a.idle;
+      const dt = Math.min(100, t - fLast); fLast = t;
+      if (set) {
+        fFt += dt;
+        const step = 1000 / (set.fps || 3);
+        while (fFt >= step) { fFt -= step; fFi = (fFi + 1) % set.frames.length; }
+        const f = set.frames[fFi];
+        const dh = H - 48, dw = cur.frameW / cur.frameH * dh;
+        g.imageSmoothingEnabled = false;
+        g.drawImage(sheetImg, f * cur.frameW, 0, cur.frameW, cur.frameH, 18, 24, dw, dh);
+        x0 = 18 + dw + 16;
+      }
+    }
+
+    g.textBaseline = 'top';
+    const rong = W - x0 - 18;
+    if (curWord) {
+      g.fillStyle = '#3a2a22'; g.font = '700 46px system-ui,-apple-system,sans-serif';
+      g.fillText(cut(g, curWord.word, rong), x0, 46);
+      g.fillStyle = '#8a6a46'; g.font = '24px system-ui,-apple-system,sans-serif';
+      g.fillText(cut(g, curWord.pinyin, rong), x0, 106);
+      g.fillStyle = '#3a2a22'; g.font = '26px system-ui,-apple-system,sans-serif';
+      g.fillText(cut(g, curWord.meaning, rong), x0, 144);
+    } else {
+      g.fillStyle = '#8a6a46'; g.font = '22px system-ui,-apple-system,sans-serif';
+      g.fillText('Chưa có từ nào để nhắc', x0, 100);
+    }
+  }
+
+  function keu(msg, loai) {
+    const a = app();
+    if (a && a.ui && a.ui.toast) a.ui.toast(msg, loai || 'error'); else say(msg);
+  }
+
+  /** Thả nhân vật ra khung nổi. Phải gọi thẳng từ cú chạm của người dùng. */
+  function openFloat() {
+    if (!fCv) {
+      fCv = document.createElement('canvas');
+      fCv.width = 640; fCv.height = 220;
+      fVid = document.createElement('video');
+      fVid.muted = true; fVid.defaultMuted = true; fVid.autoplay = true;
+      fVid.setAttribute('muted', ''); fVid.setAttribute('playsinline', '');
+      fVid.playsInline = true;
+      fVid.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0';
+      document.body.appendChild(fVid);
+      fVid.addEventListener('leavepictureinpicture', () => {
+        cancelAnimationFrame(fRaf); fRaf = 0;
+      });
+    }
+    if (!curWord) nextWord();
+    if (!fCv.captureStream) { keu('Trình duyệt này không hỗ trợ cửa sổ nổi'); return; }
+
+    fLast = performance.now();
+    cancelAnimationFrame(fRaf);
+    drawFloat(fLast);                       // vẽ sẵn một khung để video có nội dung
+
+    if (!fVid.srcObject) {
+      try { fVid.srcObject = fCv.captureStream(12); }
+      catch (e) { keu('Không tạo được luồng hình: ' + e.message); return; }
+    }
+
+    const vao = () => {
+      if (fVid.requestPictureInPicture) return fVid.requestPictureInPicture();
+      if (fVid.webkitSetPresentationMode) return fVid.webkitSetPresentationMode('picture-in-picture');
+      throw new Error('máy này không có chế độ cửa sổ nổi');
+    };
+    const p = fVid.play();
+    (p && p.then ? p : Promise.resolve())
+      .then(vao)
+      .then(() => { if (panel) panel.classList.remove('on'); })
+      .catch(e => { cancelAnimationFrame(fRaf); keu('Không mở được cửa sổ nổi: ' + (e && e.message || e)); });
   }
 
   /* Trang Từ vựng gọi vào đây khi bấm "Cho bạn đồng hành nhắc". */
