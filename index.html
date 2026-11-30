@@ -1085,6 +1085,7 @@ const DEFAULT_SETTINGS = {
   level5Days: 0,
   // Bảng từ mà linh vật cầm đi dưới đáy màn hình (xem mascot.js)
   buddyMode: 'set', buddySetId: '', buddyWordIds: [], buddyIntervalMin: 5,
+  hidePinyin: false,   // bật lên thì mọi nơi chỉ hiện chữ Hán
   gameSettings: { timerDuration: 30, autoAdvance: true, autoAdvanceDuration: 3 },
   srsLevelGames: { 0: 'multiplechoice', 1: 'multiplechoice', 2: 'typing', 3: 'listening', 4: 'listening', 5: 'listening', 6: 'listening' }
 };
@@ -1508,10 +1509,19 @@ function pronunciationControls() {
   return `<div class="row gap wrap" style="margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:14px;align-items:center">
     <label>Phát âm <select class="input" data-speech-mode style="width:auto;max-width:100%"><option value="pinyin" ${s.speechMode === 'pinyin' ? 'selected' : ''}>Theo pinyin</option><option value="hanzi" ${s.speechMode === 'hanzi' ? 'selected' : ''}>Tự đọc chữ Hán</option><option value="custom" ${s.speechMode === 'custom' ? 'selected' : ''}>Âm thanh riêng</option></select></label>
     <label class="row gap"><input type="checkbox" data-auto-speak ${s.autoSpeak ? 'checked' : ''}> Tự đọc</label>
+    <label class="row gap" title="Chỉ hiện chữ Hán, giấu phiên âm"><input type="checkbox" data-hide-pinyin ${s.hidePinyin ? 'checked' : ''}> Tắt pinyin</label>
     <button type="button" class="btn sm" data-speech-stop>Dừng</button>
   </div>`;
 }
 document.addEventListener('change', e => {
+  if (e.target.matches('[data-hide-pinyin]')) {
+    const st = Store.data.settings, cu = st.hidePinyin;
+    st.hidePinyin = e.target.checked;
+    if (!Store.save()) st.hidePinyin = cu;
+    document.querySelectorAll('[data-hide-pinyin]').forEach(n => n.checked = st.hidePinyin);
+    Router.refresh();
+    return;
+  }
   if (!e.target.matches('[data-auto-speak], [data-speech-mode]')) return;
   const s = Store.data.settings, before = { autoSpeak: s.autoSpeak, speechMode: s.speechMode };
   if (e.target.matches('[data-auto-speak]')) s.autoSpeak = e.target.checked;
@@ -2626,7 +2636,7 @@ registerPage({
       const rows = all.slice((st.page - 1) * st.limit, st.page * st.limit);
       $('#vw-stats', el).innerHTML = statCard('book', 'Tổng từ', total, 'blue') + statCard('checkCircle', 'Đã thuộc', learned, 'green') + statCard('clock', 'Cần học', total - learned, 'orange') + statCard('pie', 'Tiến độ', (total ? Math.round(learned / total * 100) : 0) + '%', 'purple');
       $('#vw-tb', el).innerHTML = rows.length ? rows.map(w => `<tr class="vw-row ${st.sel.has(w.id) ? 'sel' : ''}" data-id="${w.id}">
-        <td style="padding:8px 4px 8px 12px;overflow:hidden"><div class="vrow" style="align-items:flex-start;gap:8px"><div class="vstack" style="align-items:center;flex:none;margin-top:1px">${vib('volume', { v: 'ghost', size: 'xs', cls: 'vb-round', attrs: 'data-say', title: 'Phát âm', style: 'min-width:20px;height:20px' })}${vcheck({ size: 'sm', checked: st.sel.has(w.id), attrs: 'data-sel' })}</div><div class="vstack" style="min-width:0;flex:1"><b class="zh nol2" title="${esc(w.word)}" style="line-height:1.25">${bSet.has(w.id) ? '<span title="Bạn đồng hành đang nhắc từ này" style="font-size:12px">🪧</span> ' : ''}${esc(w.word)}</b><span class="mono nol1 fs-xs" style="color:var(--cr7-gray-500)" title="${esc(w.pinyin)}">${esc(w.pinyin && w.pinyin.length > 25 ? w.pinyin.slice(0, 25) + '…' : w.pinyin)}</span></div></div></td>
+        <td style="padding:8px 4px 8px 12px;overflow:hidden"><div class="vrow" style="align-items:flex-start;gap:8px"><div class="vstack" style="align-items:center;flex:none;margin-top:1px">${vib('volume', { v: 'ghost', size: 'xs', cls: 'vb-round', attrs: 'data-say', title: 'Phát âm', style: 'min-width:20px;height:20px' })}${vcheck({ size: 'sm', checked: st.sel.has(w.id), attrs: 'data-sel' })}</div><div class="vstack" style="min-width:0;flex:1"><b class="zh nol2" title="${esc(w.word)}" style="line-height:1.25">${bSet.has(w.id) ? '<span title="Bạn đồng hành đang nhắc từ này" style="font-size:12px">🪧</span> ' : ''}${esc(w.word)}</b>${d.settings.hidePinyin ? '' : `<span class="mono nol1 fs-xs" style="color:var(--cr7-gray-500)" title="${esc(w.pinyin)}">${esc(w.pinyin && w.pinyin.length > 25 ? w.pinyin.slice(0, 25) + '…' : w.pinyin)}</span>`}</div></div></td>
         <td style="padding:8px 3px"><div class="nol3" style="font-weight:500;line-height:1.35">${esc(w.meaning)}</div></td>
         <td style="padding:8px 3px;text-align:center">${w.pos ? vbadge(esc(w.pos), posColor(w.pos), { style: 'padding:4px 8px' }) : '<span style="color:var(--cr7-gray-400)">-</span>'}</td>
         <td style="padding:8px 3px"><div class="nol3 fs-sm zh" style="color:var(--cr7-gray-700);line-height:1.35" title="${esc(exFull(w))}">${esc(exFull(w)) || '-'}</div>${w.notes ? `<div class="nol1 fs-xs" style="color:var(--cr7-purple-600);font-style:italic;margin-top:4px" title="${esc(w.notes)}">📝 ${esc(w.notes)}</div>` : ''}</td>
@@ -3218,7 +3228,7 @@ function maskExample(w) {
 /* ---- 13.10 TRẮC NGHIỆM ---- */
 function gameQuiz(host, P) {
   const F = gameFrame(), items = P.items, n = items.length, total = GS().timerDuration || 30;
-  let i = 0, res = { correct: [], incorrect: [] }, streak = 0, coins = 0, answered = false, locked = false, mode = 'word', opts = [], pyVis = true;
+  let i = 0, res = { correct: [], incorrect: [] }, streak = 0, coins = 0, answered = false, locked = false, mode = 'word', opts = [], pyVis = !Store.data.settings.hidePinyin;
   host.innerHTML = `<div class="vp vstack" style="gap:16px">${gHead()}<div class="vcard r-2xl sh-lg vg-q" data-h="q"><div class="vcard-b" style="padding:24px 20px;text-align:center;min-height:400px;display:flex;flex-direction:column;justify-content:center" data-h="qb"></div></div></div>`;
   const root = host.firstElementChild;
   const timer = qTimer(F, total, t => setTimerUI(root, t, total, answered), () => { if (!answered && !locked) choose(''); });
@@ -3279,7 +3289,7 @@ function gameQuiz(host, P) {
 /* ---- 13.11 NỐI TỪ ---- */
 function gameMatching(host, P) {
   const F = gameFrame(), all = P.items.slice(0, 8), total = GS().timerDuration || 30, field = P.matchingMode === 'pronunciation' ? 'pinyin' : 'meaning';
-  let matched = [], lives = 5, t = total, sel = null, wrong = null, popup = false, over = false, coins = 0, streak = 0, done = false, pyVis = true;
+  let matched = [], lives = 5, t = total, sel = null, wrong = null, popup = false, over = false, coins = 0, streak = 0, done = false, pyVis = !Store.data.settings.hidePinyin;
   const dupT = (() => { const c = {}; all.forEach(w => c[w.word] = (c[w.word] || 0) + 1); return new Set(Object.keys(c).filter(k => c[k] > 1)); })();
   const leftLbl = w => dupT.has(w.word) && w.pos ? `${w.word} (${w.pos})` : w.word;
   const dupV = (() => { const c = {}; all.forEach(w => { const v = w[field]; if (v) c[v] = (c[v] || 0) + 1; }); return new Set(Object.keys(c).filter(k => c[k] > 1)); })();
@@ -3326,7 +3336,7 @@ function gameMatching(host, P) {
 /* ---- 13.12 GÕ TỪ / NGHE VIẾT / HỖN HỢP — phần nhập dùng chung ---- */
 // kind: 'term' (nghĩa→chữ), 'pronunciation' (chữ→pinyin), 'meaning' (chữ→nghĩa), 'listen' (nghe→chữ), 'listenPy' (nghe→pinyin)
 function inputQuestion(qb, w, kind, ctx) {
-  const st = { hints: 0, hintSet: new Set(), hintStr: '', showEx: false, pyVis: true, plays: 0 };
+  const st = { hints: 0, hintSet: new Set(), hintStr: '', showEx: false, pyVis: !Store.data.settings.hidePinyin, plays: 0 };
   const isPy = kind === 'pronunciation' || kind === 'listenPy', isMean = kind === 'meaning', isListen = kind.startsWith('listen');
   let disposed = false, focusTimer = null;
   const isSRSInput = kind === 'srs';
@@ -3768,7 +3778,7 @@ function gameFlappy(host, P) {
       <div class="vcard r-2xl sh-lg vg-q" data-h="q"><div class="vcard-b" style="padding:24px 20px;text-align:center" data-h="qb"></div></div></div></div>`;
     const qbEl = h$(ov, 'qb'), badge = `<div class="vrow" style="gap:8px;justify-content:center;margin-bottom:12px">${vbadge(type === 'quiz' ? '🎲 Trắc nghiệm' : type === 'typing' ? '⌨️ Gõ từ' : '🎧 Nghe viết', type === 'quiz' ? 'purple' : type === 'typing' ? 'green' : 'teal', { style: 'font-size:14px;text-transform:none' })}</div>`;
     if (type === 'quiz') {
-      opts = pickQuizOptions(items, qi); let pyV = true;
+      opts = pickQuizOptions(items, qi); let pyV = !Store.data.settings.hidePinyin;
       const paint = () => { qbEl.innerHTML = `${badge}<div class="vstack" style="gap:16px"><h2 class="vh zh" style="font-size:30px;text-align:center">${esc(cur.w.word)}</h2><div class="vrow" style="gap:8px;justify-content:center">${answered ? '' : vib('volume', { v: 'ghost', size: 'xs', cls: 'vb-round', attrs: 'data-x="say"', title: 'Speak' })}${cur.w.pos ? vbadge(esc(cur.w.pos), 'purple') : ''}${pyV && cur.w.pinyin ? `<span class="fs-sm" style="color:#718096">${esc(cur.w.pinyin)}</span>` : ''}${cur.w.pinyin ? pyToggle(pyV).replace('data-q="py"', 'data-x="py"') : ''}</div><p class="fs-sm" style="color:#718096;text-align:center;margin:0">Chọn nghĩa đúng với từ này:</p>${quizGrid(opts, o => o.meaning, null, 500)}</div>`; };
       paint(); speakW(cur.w, true);
       qbEl.onclick = e => { const k = e.target.closest('[data-k]'); if (k && !k.disabled) answer(opts[+k.dataset.k].meaning); const x = e.target.closest('[data-x]')?.dataset.x; if (x === 'say') speakW(cur.w); if (x === 'py') { pyV = !pyV; paint(); } };

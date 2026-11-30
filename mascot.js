@@ -301,7 +301,7 @@
     const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     board.innerHTML = `<div class="bz">${e(curWord.word)}</div>` +
-      (curWord.pinyin ? `<div class="bp">${e(curWord.pinyin)}</div>` : '') +
+      (curWord.pinyin && !conf().hidePinyin ? `<div class="bp">${e(curWord.pinyin)}</div>` : '') +
       `<div class="bm">${e(curWord.meaning)}</div>`;
     board.classList.add('on');
   }
@@ -466,7 +466,7 @@
       g.fillStyle = '#3a2a22'; g.font = '700 46px system-ui,-apple-system,sans-serif';
       g.fillText(cut(g, curWord.word, rong), x0, 46);
       g.fillStyle = '#8a6a46'; g.font = '24px system-ui,-apple-system,sans-serif';
-      g.fillText(cut(g, curWord.pinyin, rong), x0, 106);
+      if (!conf().hidePinyin) g.fillText(cut(g, curWord.pinyin, rong), x0, 106);
       g.fillStyle = '#3a2a22'; g.font = '26px system-ui,-apple-system,sans-serif';
       g.fillText(cut(g, curWord.meaning, rong), x0, 144);
     } else {
