@@ -20,7 +20,7 @@
   if (location.hash.indexOf('desktop') >= 0) return;
 
   let chars = [], cur = null;
-  let wrap, el, bubble, panel, board;
+  let wrap, el, bubble, panel, board, fab;
   let curWord = null, wordTimer = 0;
   let x = 40, dir = 1, speed = 0.75;
   let pauseUntil = 0, jump = null, sadUntil = 0, cheers = 0;
@@ -57,13 +57,22 @@
         background:#fffdf8;border:2px solid #e3d9c8;border-radius:12px;padding:10px;
         box-shadow:0 8px 22px rgba(80,64,40,.2);display:none;max-width:260px}
       #tys-pick.on{display:block}
+      #tys-pick{max-height:70vh;overflow:auto}
+      #tys-fab{position:fixed;left:14px;bottom:calc(60px + env(safe-area-inset-bottom));
+        z-index:62;width:46px;height:46px;border-radius:50%;border:2px solid #e3d9c8;
+        background:#fffdf8;box-shadow:0 6px 16px rgba(80,64,40,.22);cursor:pointer;
+        font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;
+        padding:0}
+      #tys-fab:active{transform:scale(.94)}
       #tys-pick h4{margin:0 0 8px;font:600 13px system-ui,sans-serif;color:#44382e}
       #tys-pick .r{display:flex;flex-wrap:wrap;gap:6px}
       #tys-pick button{font:13px system-ui,sans-serif;padding:6px 10px;border-radius:8px;
         border:2px solid #d8c9ae;background:#fff;color:#44382e;cursor:pointer}
       #tys-pick button.on{background:#44382e;color:#fff;border-color:#44382e}
       @media (max-width:640px){ #tys-mascot-wrap{transform:scale(.62);transform-origin:left bottom} }
-      @media (prefers-reduced-motion:reduce){ #tys-mascot-wrap{display:none} }
+      /* Bật "Giảm chuyển động" thì linh vật đứng yên, chứ KHÔNG biến mất —
+         biến mất thì không còn chỗ nào chạm vào để mở bảng điều khiển. */
+      @media (prefers-reduced-motion:reduce){ #tys-mascot{transition:none} }
     `;
     document.head.appendChild(s);
   }
@@ -85,9 +94,19 @@
     panel.id = 'tys-pick';
     document.body.appendChild(panel);
 
+    // Nút cố định: trên điện thoại linh vật nhỏ và khó chạm trúng.
+    fab = document.createElement('button');
+    fab.id = 'tys-fab';
+    fab.type = 'button';
+    fab.textContent = '🪧';
+    fab.title = 'Bạn đồng hành';
+    fab.setAttribute('aria-label', 'Bạn đồng hành');
+    document.body.appendChild(fab);
+    fab.addEventListener('click', e => { e.stopPropagation(); panel.classList.toggle('on'); });
+
     el.addEventListener('click', () => panel.classList.toggle('on'));
     document.addEventListener('click', e => {
-      if (!panel.contains(e.target) && e.target !== el) panel.classList.remove('on');
+      if (!panel.contains(e.target) && e.target !== el && e.target !== fab) panel.classList.remove('on');
     });
   }
 
@@ -140,14 +159,17 @@
     const noi = document.createElement('button');
     noi.textContent = '📺 Thả ra màn hình';
     noi.title = 'Mở nhân vật trong khung nổi, hiện đè lên các ứng dụng khác';
-    noi.style.cssText = 'width:100%;margin-top:9px';
+    noi.style.cssText = 'width:100%;margin-bottom:10px;font-weight:600';
     noi.onclick = openFloat;
-    panel.appendChild(noi);
+    panel.insertBefore(noi, panel.firstChild);   // để ngay trên cùng cho dễ thấy
 
     const off = document.createElement('button');
     off.textContent = 'Ẩn linh vật';
     off.style.marginTop = '8px';
-    off.onclick = () => { write(OFF_KEY, '1'); clearInterval(wordTimer); wrap.remove(); panel.remove(); };
+    off.onclick = () => {
+      write(OFF_KEY, '1'); clearInterval(wordTimer);
+      wrap.remove(); panel.remove(); if (fab) fab.remove();
+    };
     panel.appendChild(off);
   }
 
