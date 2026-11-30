@@ -3448,6 +3448,7 @@ function gameForLevel(level, settings) {
 function gameSRS(host, P) {
   const F = gameFrame(), items = P.items, total = GS().timerDuration || 30;
   let index = 0, answered = false, question = null, options = [], stage = 0, streak = 0, coins = 0;
+  let srsPy = !Store.data.settings.hidePinyin;   // ẩn/hiện pinyin, giống bên trắc nghiệm
   const result = {correct:[],incorrect:[]};
   const fallback = [
     {word:'你好',meaning:'xin chào'}, {word:'謝謝',meaning:'cảm ơn'},
@@ -3466,8 +3467,13 @@ function gameSRS(host, P) {
     const badges = `<div class="vrow" style="gap:8px;justify-content:center;margin-bottom:16px">${vbadge('Mốc '+(stage+1)+' / 7','blue')}${vbadge(stage<2?'Nhận biết · trắc nghiệm':'Nhớ chủ động · nhập đáp án','purple')}</div>`;
     if (stage < 2) {
       options = pickQuizOptions([w,...Store.data.words,...fallback],0);
-      box.innerHTML = `${badges}<div class="vstack" style="gap:16px"><h2 class="zh" style="font-size:34px;margin:0">${esc(w.word)}</h2><div class="vrow" style="justify-content:center;gap:10px">${vib('volume',{v:'ghost',attrs:'data-srs-say',title:'Nghe phát âm'})}<span>${esc(w.pinyin || '')}</span></div><p>Chọn nghĩa tiếng Việt phù hợp.</p>${quizGrid(options,o=>o.meaning,null)}</div>`;
+      // Vẽ riêng để bấm ẩn/hiện pinyin không phải dựng lại câu hỏi và đồng hồ.
+      const veCauHoi = () => {
+        box.innerHTML = `${badges}<div class="vstack" style="gap:16px"><h2 class="zh" style="font-size:34px;margin:0">${esc(w.word)}</h2><div class="vrow" style="justify-content:center;gap:10px">${vib('volume',{v:'ghost',attrs:'data-srs-say',title:'Nghe phát âm'})}${srsPy && w.pinyin ? `<span>${esc(w.pinyin)}</span>` : ''}${w.pinyin ? pyToggle(srsPy).replace('data-q="py"','data-srs-py') : ''}</div><p>Chọn nghĩa tiếng Việt phù hợp.</p>${quizGrid(options,o=>o.meaning,null)}</div>`;
+      };
+      veCauHoi();
       box.onclick = e => {
+        if (e.target.closest('[data-srs-py]')) { srsPy = !srsPy; veCauHoi(); return; }
         const btn = e.target.closest('[data-k]');
         if (btn && !btn.disabled) submit(options[+btn.dataset.k]?.meaning);
         if (e.target.closest('[data-srs-say]')) speakW(w);
