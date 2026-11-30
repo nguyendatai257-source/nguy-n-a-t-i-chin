@@ -2910,6 +2910,63 @@ function openImportGuide(pick) {
     }
   });
 }
+/* ---- Soát từ trùng trước khi thêm ----
+   Hai loại trùng: từ đã có sẵn trong kho, và từ bị lặp ngay trong danh sách
+   vừa dán. Chỉ so phần Hán tự, bỏ hết khoảng trắng, vì AI hay trả về cùng
+   một từ với cách đặt dấu cách khác nhau. */
+const khoaTu = s => String(s == null ? '' : s).replace(/\s+/g, '');
+function soatTrung(ds) {
+  const daCo = new Map();
+  (Store.data.words || []).forEach(w => {
+    const k = khoaTu(w.word);
+    if (k && !daCo.has(k)) daCo.set(k, w);
+  });
+  const gapTrongDs = new Set(), moi = [], trung = [];
+  ds.forEach(w => {
+    const k = khoaTu(w.word);
+    if (!k) { moi.push(w); return; }
+    const cu = daCo.get(k);
+    if (cu) { trung.push({ w, loai: 'kho', cu }); return; }
+    if (gapTrongDs.has(k)) { trung.push({ w, loai: 'lap' }); return; }
+    gapTrongDs.add(k); moi.push(w);
+  });
+  return { moi, trung };
+}
+function hoiTrung({ moi, trung }, xong) {
+  const tenBo = id => (Store.data.sets || []).find(s => s.id === id)?.name || 'không rõ bộ';
+  const soKho = trung.filter(t => t.loai === 'kho').length;
+  const soLap = trung.length - soKho;
+  const tong = moi.length + trung.length;
+  const d = vmodal({
+    title: `<div class="vrow" style="gap:8px">${ic('info', 18)}<span>Có ${trung.length} từ bị trùng</span></div>`,
+    size: '3xl',
+    body: `<div class="vstack" style="gap:14px">
+      <div class="fs-sm">Trong ${tong} mục vừa dán:
+        ${soKho ? `<b>${soKho} từ đã có sẵn</b> trong bộ sưu tập của bạn` : ''}${soKho && soLap ? ', và ' : ''}${soLap ? `<b>${soLap} từ bị lặp lại</b> ngay trong danh sách này` : ''}.
+        Bỏ chúng đi thì còn <b>${moi.length} từ mới</b>.</div>
+      <div style="max-height:320px;overflow:auto;background:var(--cr7-gray-50);border-radius:8px">
+        <table class="vtable sm"><thead style="background:var(--cr7-gray-100);position:sticky;top:0">
+          <tr><th>Từ</th><th>Nghĩa vừa dán</th><th>Vì sao trùng</th></tr></thead><tbody>
+          ${trung.map(t => `<tr>
+            <td class="fw7 zh">${esc(t.w.word)}</td>
+            <td class="fs-sm">${esc(t.w.meaning || '')}</td>
+            <td class="fs-xs">${t.loai === 'kho'
+              ? `${vbadge('đã có', 'orange')} <span style="color:var(--cr7-gray-500)">${esc(tenBo(t.cu.setId))}${t.cu.meaning ? ' · ' + esc(t.cu.meaning) : ''}</span>`
+              : vbadge('lặp trong danh sách', 'purple')}</td></tr>`).join('')}
+        </tbody></table></div></div>`,
+    footer: `${vb('Quay lại', { v: 'ghost', attrs: 'data-a="back"' })}
+      ${vb(`Giữ hết ${tong} mục`, { v: 'outline', attrs: 'data-a="all"' })}
+      ${moi.length ? vb(`Bỏ trùng, thêm ${moi.length} từ`, { attrs: 'data-a="skip"' }) : ''}`
+  });
+  d.el.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (!a) return;
+    if (a === 'back') { d.close(); return; }
+    if (a === 'all') { d.close(); xong(moi.concat(trung.map(t => t.w))); return; }
+    if (a === 'skip') { d.close(); xong(moi); }
+  });
+}
+
 function openQuickPaste(onParsed) {
   let parsed = [];
   const m = vmodal({
@@ -2935,7 +2992,11 @@ function openQuickPaste(onParsed) {
     if (a === 'cancel') m.close();
     if (a === 'prev') { const w = parseLines(ta.value); if (!w.length) { vtoast({ title: 'Không tìm thấy mục từ nào. Kiểm tra lại định dạng!', status: 'warning' }); return; } parsed = w; drawBtns(); }
     if (a === 'edit') { parsed = []; drawBtns(); }
-    if (a === 'ok') { onParsed(parsed); m.close(); }
+    if (a === 'ok') {
+      const kq = soatTrung(parsed);
+      if (!kq.trung.length) { onParsed(parsed); m.close(); return; }
+      hoiTrung(kq, giu => { onParsed(giu); m.close(); });
+    }
   });
 }
 
