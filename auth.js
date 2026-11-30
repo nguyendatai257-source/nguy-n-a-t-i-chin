@@ -33,7 +33,8 @@
         </div>
         <label class="vstack" style="gap:4px">
           <span class="fs-sm muted">Email</span>
-          <input class="input" type="email" data-f="email" autocomplete="email" inputmode="email" placeholder="ban@email.com" />
+          <input class="input" type="email" data-f="email" autocomplete="email" inputmode="email"
+                 autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ban@email.com" />
         </label>
         <label class="vstack" style="gap:4px">
           <span class="fs-sm muted">Mật khẩu</span>
@@ -75,7 +76,9 @@
       const old = go.textContent;
       go.textContent = 'Đang xử lý…';
       try {
-        const j = await api({ action: mode, email: $f('email').value, password: $f('password').value });
+        const email = $f('email').value.replace(/\s+/g, '').toLowerCase();
+        $f('email').value = email;
+        const j = await api({ action: mode, email, password: $f('password').value });
         write(KEY, j.token);
         write(MAIL, j.email);
         msg.style.color = 'var(--ok)';

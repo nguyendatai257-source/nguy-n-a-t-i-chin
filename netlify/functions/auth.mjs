@@ -81,10 +81,10 @@ export default async (req) => {
     return json({ ok: true, uid });
   }
 
-  const email = String(body.email || '').trim().toLowerCase();
+  const email = String(body.email || '').replace(/\s+/g, '').toLowerCase();
   const password = String(body.password || '');
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Email không hợp lệ' }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Email không hợp lệ. Kiểm tra lại, email phải có dạng ten@gmail.com' }, 400);
   if (password.length < 6) return json({ error: 'Mật khẩu phải từ 6 ký tự trở lên' }, 400);
 
   const ukey = emailKey(email);
