@@ -14,10 +14,20 @@ import { createHash, pbkdf2Sync, randomBytes, timingSafeEqual } from 'node:crypt
 const DAY = 86400e3;
 const TOKEN_DAYS = 180;
 
+// Access-Control-Allow-Origin '*': bản desktop chạy từ ổ cứng nên gửi
+// Origin: null. Không có rủi ro thêm vì mọi thao tác đều phải kèm token, và
+// token nằm trong thân yêu cầu chứ không phải cookie — trình duyệt của người
+// khác không tự gửi kèm được.
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    },
   });
 
 const emailKey = (email) => createHash('sha256').update(email).digest('hex');
@@ -45,6 +55,7 @@ export async function uidFromToken(token) {
 }
 
 export default async (req) => {
+  if (req.method === 'OPTIONS') return json({ ok: true });
   if (req.method !== 'POST') return json({ error: 'Chỉ nhận POST' }, 405);
 
   let body;

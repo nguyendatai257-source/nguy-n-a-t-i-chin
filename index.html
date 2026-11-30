@@ -4427,7 +4427,9 @@ function renderResult(el, session) {
    ========================================================================== */
 const SITE_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
 const SYNC_BUILTIN_KEY = ''; // chỉ bản trên máy tính có chìa khóa thật; bản đưa lên mạng để trống
-const SYNC_URL = '/api/sync';
+// Bản web chạy cùng gốc nên dùng đường dẫn tương đối (không dính CORS). Bản desktop chạy từ ổ cứng (file://) nên phải gọi địa chỉ đầy đủ.
+const SYNC_API_HOST = 'https://tys-hoc-tu-vung.netlify.app';
+const SYNC_URL = location.protocol.indexOf('http') === 0 ? '/api/sync' : SYNC_API_HOST + '/api/sync';
 const Sync = {
   btn: null, timer: 0, busy: false,
   key() { try { return localStorage.getItem('vocastudio.syncKey') || ''; } catch (e) { return ''; } },
