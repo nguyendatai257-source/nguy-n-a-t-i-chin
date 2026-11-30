@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TYS · Kiểm tra khung nổi</title>
+<style>
+  body{margin:0;padding:16px 16px 40px;background:#fffdf3;color:#3a2a22;
+       font:16px/1.5 -apple-system,system-ui,sans-serif}
+  h1{font-size:19px;margin:0 0 14px}
+  button{width:100%;padding:18px;font-size:19px;font-weight:700;border-radius:14px;
+         border:3px solid #7a5230;background:#ffe9a8;color:#3a2a22;margin:10px 0}
+  button:active{transform:scale(.98)}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  td{padding:7px 4px;border-bottom:1px solid #e8dcc8;vertical-align:top;font-size:15px}
+  td:first-child{color:#8a6a46;width:46%}
+  .ok{color:#1a7f3c;font-weight:700}
+  .no{color:#b3261e;font-weight:700}
+  #ketqua{margin-top:12px;padding:12px;border-radius:12px;background:#fff;border:2px solid #e3d9c8;
+          white-space:pre-wrap;font-size:15px;min-height:28px}
+  video{width:100%;max-width:320px;border:2px solid #e3d9c8;border-radius:10px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>Kiểm tra khung nổi trên máy này</h1>
+
+<button id="mo">MỞ KHUNG NỔI</button>
+<div id="ketqua">Bấm nút ở trên, rồi chụp màn hình trang này gửi lại.</div>
+
+<table id="bang"></table>
+<video id="v" src="ninja.mp4" muted loop playsinline preload="auto"></video>
+
+<script>
+const v = document.getElementById('v');
+const bang = document.getElementById('bang');
+const kq = document.getElementById('ketqua');
+
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+function dong(ten, giatri, tot) {
+  const tr = document.createElement('tr');
+  const a = document.createElement('td'); a.textContent = ten;
+  const b = document.createElement('td');
+  b.textContent = String(giatri);
+  if (tot === true) b.className = 'ok';
+  if (tot === false) b.className = 'no';
+  tr.append(a, b); bang.appendChild(tr);
+}
+
+function ve() {
+  bang.innerHTML = '';
+  dong('Mở trong app cài sẵn', standalone ? 'CÓ — thử lại bằng Safari' : 'không (đang ở Safari)', !standalone);
+  dong('webkitSetPresentationMode', typeof v.webkitSetPresentationMode, typeof v.webkitSetPresentationMode === 'function');
+  dong('requestPictureInPicture', typeof v.requestPictureInPicture, typeof v.requestPictureInPicture === 'function');
+  dong('pictureInPictureEnabled', document.pictureInPictureEnabled);
+  dong('webkitSupportsPresentationMode', v.webkitSupportsPresentationMode
+        ? v.webkitSupportsPresentationMode('picture-in-picture') : 'không có hàm',
+        v.webkitSupportsPresentationMode ? v.webkitSupportsPresentationMode('picture-in-picture') : undefined);
+  dong('Chế độ hiện tại', v.webkitPresentationMode || '—');
+  dong('Video tải tới đâu (readyState)', v.readyState + ' / 4', v.readyState >= 2);
+  dong('Cỡ video', v.videoWidth + '×' + v.videoHeight, v.videoWidth > 0);
+  dong('Độ dài', isNaN(v.duration) ? 'chưa biết' : Math.round(v.duration) + ' giây');
+  dong('Đang chạy', v.paused ? 'không' : 'có', !v.paused);
+  dong('Lỗi video', v.error ? ('mã ' + v.error.code) : 'không', !v.error);
+  dong('Tiết kiệm pin', navigator.connection && navigator.connection.saveData ? 'có' : 'không rõ');
+  dong('Trình duyệt', navigator.userAgent.slice(0, 120));
+}
+
+v.addEventListener('loadedmetadata', ve);
+v.addEventListener('error', ve);
+v.addEventListener('webkitpresentationmodechanged', () => {
+  kq.textContent = 'Chế độ đổi thành: ' + v.webkitPresentationMode;
+  ve();
+});
+v.play().catch(e => { kq.textContent = 'Video không tự chạy được: ' + e.message; });
+ve();
+setTimeout(ve, 2500);
+
+document.getElementById('mo').addEventListener('click', () => {
+  // Phải gọi đồng bộ ngay trong cú chạm, không await bất cứ thứ gì.
+  v.play().catch(() => {});
+  try {
+    if (v.webkitSetPresentationMode) {
+      v.webkitSetPresentationMode('picture-in-picture');
+      kq.textContent = 'Đã gọi webkitSetPresentationMode. Chờ 2 giây…';
+      setTimeout(() => {
+        kq.textContent = v.webkitPresentationMode === 'picture-in-picture'
+          ? '✅ KHUNG NỔI ĐÃ MỞ'
+          : '❌ Gọi xong nhưng iOS không mở. Chế độ vẫn là: ' + v.webkitPresentationMode;
+        ve();
+      }, 2000);
+    } else if (v.requestPictureInPicture) {
+      v.requestPictureInPicture()
+        .then(() => { kq.textContent = '✅ KHUNG NỔI ĐÃ MỞ'; ve(); })
+        .catch(e => { kq.textContent = '❌ ' + e.name + ': ' + e.message; ve(); });
+    } else {
+      kq.textContent = '❌ Máy này không có hàm mở khung nổi nào cả';
+    }
+  } catch (e) {
+    kq.textContent = '❌ ' + (e.name || 'Lỗi') + ': ' + e.message;
+    ve();
+  }
+});
+</script>
+</body>
+</html>
