@@ -9,7 +9,7 @@
  * chắc chắn nhất.
  * Chỉ đổi AUDIO_VERSION khi thay file trong thư mục audio/.
  */
-const SHELL_VERSION = '7';
+const SHELL_VERSION = '8';
 const AUDIO_VERSION = '1';
 
 const SHELL_CACHE = `tys-shell-v${SHELL_VERSION}`;
@@ -17,7 +17,7 @@ const AUDIO_CACHE = `tys-audio-v${AUDIO_VERSION}`;
 
 // Thiếu một trong các file này thì app coi như hỏng -> để lần cài đặt thất bại,
 // service worker cũ vẫn tiếp tục phục vụ.
-const CRITICAL = ['./index.html', './pwa.js', './auth.js'];
+const CRITICAL = ['./index.html', './pwa.js', './auth.js', './notify.js'];
 const OPTIONAL = [
   './mascot.js',
   './characters.json',
@@ -35,6 +35,8 @@ const OPTIONAL = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/favicon-32.png',
+  './icons/notif.png',
+  './icons/badge.png',
 ];
 
 /* Response đi qua redirect không dùng lại được cho điều hướng
@@ -191,3 +193,33 @@ async function shell(req) {
     throw err;
   }
 }
+
+/* ---------------------------------------------------------------- Thông báo */
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'TYS', {
+    body: d.body || '',
+    icon: './icons/notif.png',
+    badge: './icons/badge.png',
+    tag: 'tys-nhac-hoc',
+    renotify: true,
+    data: { url: d.url || './' },
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) {
+      if (c.url.startsWith(self.registration.scope)) {
+        await c.focus();
+        if ('navigate' in c) await c.navigate(url).catch(() => {});
+        return;
+      }
+    }
+    await self.clients.openWindow(url);
+  })());
+});
