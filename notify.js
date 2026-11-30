@@ -92,6 +92,7 @@
         </label>
         <div data-msg class="fs-sm" style="min-height:20px;color:var(--bad)"></div>
         <button class="btn primary big" data-tys-on type="button">Bật nhắc học</button>
+        <button class="btn" data-tys-try type="button">Gửi thử một thông báo</button>
         <button class="btn" data-tys-off type="button">Tắt nhắc học</button>
       </div>`,
     });
@@ -106,6 +107,20 @@
         await enable(Number(sel.value));
         m.close();
         toast('Đã bật nhắc học lúc ' + String(sel.value).padStart(2, '0') + ':00.');
+      } catch (err) {
+        msg.textContent = err.message;
+      } finally {
+        b.disabled = false;
+      }
+    };
+
+    m.el.querySelector('[data-tys-try]').onclick = async (e) => {
+      const b = e.currentTarget;
+      b.disabled = true; msg.style.color = 'var(--bad)'; msg.textContent = '';
+      try {
+        await api({ action: 'test' });
+        msg.style.color = 'var(--ok)';
+        msg.textContent = 'Đã gửi. Thông báo sẽ hiện trong vài giây.';
       } catch (err) {
         msg.textContent = err.message;
       } finally {

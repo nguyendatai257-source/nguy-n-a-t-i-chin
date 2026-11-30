@@ -9,6 +9,9 @@
  */
 import { getStore } from '@netlify/blobs';
 import { uidFromToken } from './auth.mjs';
+import webpush from 'web-push';
+
+const VAPID_PUBLIC = 'BLUYuuNWmWHDzkxvuzmsnpyQBsO56xmhlMhWw2bCKkkx7FJVdnDRV70u24cQatptRlQHbyyhUkLZlntL0me8jTM';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -46,6 +49,30 @@ export default async (req) => {
   if (body.action === 'unsubscribe') {
     await store.delete(uid).catch(() => {});
     return json({ ok: true });
+  }
+
+  // Gửi ngay một thông báo cho chính máy đang gọi, để người dùng kiểm tra
+  // xem quyền thông báo đã bật đúng chưa mà không phải chờ tới giờ nhắc.
+  if (body.action === 'test') {
+    const rec = await store.get(uid, { type: 'json', consistency: 'strong' });
+    if (!rec || !rec.sub) return json({ error: 'Máy này chưa bật nhắc học' }, 400);
+    const privateKey = process.env.VAPID_PRIVATE;
+    if (!privateKey) return json({ error: 'Máy chủ chưa được nạp khoá thông báo' }, 500);
+    webpush.setVapidDetails('mailto:tys@example.com', VAPID_PUBLIC, privateKey);
+    try {
+      await webpush.sendNotification(rec.sub, JSON.stringify({
+        title: 'Thử thông báo của TYS',
+        body: 'Nếu bạn thấy dòng này thì nhắc học đã chạy đúng.',
+        url: '/#home',
+      }));
+      return json({ ok: true });
+    } catch (err) {
+      if (err && (err.statusCode === 404 || err.statusCode === 410)) {
+        await store.delete(uid).catch(() => {});
+        return json({ error: 'Đăng ký thông báo đã hết hiệu lực, hãy bật lại' }, 410);
+      }
+      return json({ error: 'Không gửi được: ' + (err && err.statusCode ? 'mã ' + err.statusCode : err.message) }, 502);
+    }
   }
 
   if (body.action === 'subscribe') {
