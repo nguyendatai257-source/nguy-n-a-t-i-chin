@@ -20,7 +20,8 @@
   if (location.hash.indexOf('desktop') >= 0) return;
 
   let chars = [], cur = null;
-  let wrap, el, bubble, panel;
+  let wrap, el, bubble, panel, board;
+  let curWord = null, wordTimer = 0;
   let x = 40, dir = 1, speed = 0.75;
   let pauseUntil = 0, jump = null, sadUntil = 0, cheers = 0;
   let state = 'idle', fi = 0, ft = 0, last = 0, started = false;
@@ -42,6 +43,16 @@
         font:600 13px/1.3 system-ui,sans-serif;color:#3a2a22;white-space:nowrap;
         opacity:0;transition:opacity .18s;transform:translateX(-50%)}
       #tys-bubble.on{opacity:1}
+      #tys-board{position:absolute;bottom:${FH - 18}px;pointer-events:auto;cursor:pointer;
+        background:#fffdf3;border:3px solid #7a5230;border-radius:8px;padding:5px 11px 6px;
+        box-shadow:0 3px 0 #5d3d23,0 6px 14px rgba(60,40,20,.28);
+        font:system-ui,sans-serif;color:#3a2a22;white-space:nowrap;text-align:center;
+        transform:translateX(-50%);opacity:0;transition:opacity .2s;display:none}
+      #tys-board.on{opacity:1;display:block}
+      #tys-board .bz{font-size:19px;font-weight:700;line-height:1.15}
+      #tys-board .bp{font-size:12px;color:#8a6a46;line-height:1.3}
+      #tys-board .bm{font-size:12.5px;line-height:1.3;max-width:200px;
+        overflow:hidden;text-overflow:ellipsis}
       #tys-pick{position:fixed;right:14px;bottom:${FH + 14}px;z-index:61;
         background:#fffdf8;border:2px solid #e3d9c8;border-radius:12px;padding:10px;
         box-shadow:0 8px 22px rgba(80,64,40,.2);display:none;max-width:260px}
@@ -64,7 +75,10 @@
     el.id = 'tys-mascot';
     bubble = document.createElement('div');
     bubble.id = 'tys-bubble';
-    wrap.append(bubble, el);
+    board = document.createElement('div');
+    board.id = 'tys-board';
+    board.addEventListener('click', e => { e.stopPropagation(); nextWord(); });
+    wrap.append(board, bubble, el);
     document.body.appendChild(wrap);
 
     panel = document.createElement('div');
@@ -89,10 +103,44 @@
       row.appendChild(b);
     });
     panel.appendChild(row);
+
+    // Phần bảng từ: chọn nhắc theo bộ từ, hay theo danh sách mình tự chọn.
+    const s = conf();
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:10px;border-top:1px solid #e3d9c8;padding-top:9px';
+    const sets = (app() && app().data && app().data.sets) || [];
+    box.innerHTML = `<h4 style="margin:0 0 7px">Bảng từ nó cầm</h4>
+      <div class="r" style="margin-bottom:7px">
+        <button data-bd-mode="set" class="${s.buddyMode === 'pick' ? '' : 'on'}">Theo bộ từ</button>
+        <button data-bd-mode="pick" class="${s.buddyMode === 'pick' ? 'on' : ''}">Từ tôi chọn</button>
+      </div>
+      ${s.buddyMode === 'pick'
+        ? `<button data-bd-pick style="width:100%">🪧 Chọn từ (${(s.buddyWordIds || []).length})</button>`
+        : `<select data-bd-set style="width:100%;padding:6px;border-radius:8px;border:2px solid #d8c9ae;font:13px system-ui,sans-serif">
+             <option value="">Mọi bộ — từ chưa thuộc</option>
+             ${sets.map(x => `<option value="${x.id}"${x.id === s.buddySetId ? ' selected' : ''}>${(x.icon || '') + ' ' + x.name}</option>`).join('')}
+           </select>`}
+      <label style="display:block;margin-top:8px;font:12px system-ui,sans-serif;color:#6b5a48">
+        Đổi từ mỗi <b data-bd-out>${Math.min(60, Math.max(1, Number(s.buddyIntervalMin) || 5))}</b> phút
+        <input type="range" min="1" max="60" value="${Math.min(60, Math.max(1, Number(s.buddyIntervalMin) || 5))}" data-bd-min style="width:100%">
+      </label>`;
+    panel.appendChild(box);
+
+    box.querySelectorAll('[data-bd-mode]').forEach(b => {
+      b.onclick = () => { saveConf({ buddyMode: b.dataset.bdMode }); startWordCycle(); renderPanel(); };
+    });
+    const pickBtn = box.querySelector('[data-bd-pick]');
+    if (pickBtn) pickBtn.onclick = () => { panel.classList.remove('on'); openPicker(); };
+    const setSel = box.querySelector('[data-bd-set]');
+    if (setSel) setSel.onchange = e => { saveConf({ buddySetId: e.target.value }); startWordCycle(); };
+    const minIn = box.querySelector('[data-bd-min]');
+    minIn.oninput = e => { box.querySelector('[data-bd-out]').textContent = e.target.value; };
+    minIn.onchange = e => { saveConf({ buddyIntervalMin: Number(e.target.value) }); startWordCycle(); };
+
     const off = document.createElement('button');
     off.textContent = 'Ẩn linh vật';
     off.style.marginTop = '8px';
-    off.onclick = () => { write(OFF_KEY, '1'); wrap.remove(); panel.remove(); };
+    off.onclick = () => { write(OFF_KEY, '1'); clearInterval(wordTimer); wrap.remove(); panel.remove(); };
     panel.appendChild(off);
   }
 
@@ -122,8 +170,9 @@
     bubble.textContent = text;
     bubble.style.left = (x + FW / 2) + 'px';
     bubble.classList.add('on');
+    if (board) board.classList.remove('on');          // một lúc chỉ hiện một thứ
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => bubble.classList.remove('on'), 1800);
+    bubbleTimer = setTimeout(() => { bubble.classList.remove('on'); drawBoard(); }, 1800);
   }
 
   const now = () => performance.now();
@@ -150,6 +199,11 @@
     if (x > maxX) x = maxX;
     el.style.left = x + 'px';
     el.style.transform = `scaleX(${dir})`;
+    if (board) {                                       // bảng đi theo linh vật
+      const bw = board.offsetWidth || 0;
+      const half = bw / 2 + 6;
+      board.style.left = Math.min(window.innerWidth - half, Math.max(half, x + FW / 2)) + 'px';
+    }
 
     const a = cur.anim || {};
     if (jump) {
@@ -177,6 +231,161 @@
     requestAnimationFrame(tick);
   }
 
+  /* ---------------------------------------------------------------- bảng từ
+   * Linh vật cầm một cái bảng nhỏ ghi từ đang cần nhớ. Danh sách từ lấy từ
+   * cài đặt trong dữ liệu app (settings.buddy*), nên nó theo tài khoản sang
+   * mọi máy — iPhone cũng có.
+   */
+  const app = () => window.VS || window.VocaStudio || null;
+  const conf = () => { const a = app(); return (a && a.data && a.data.settings) || {}; };
+
+  function saveConf(patch) {
+    const a = app(); if (!a || !a.data) return;
+    Object.assign(a.data.settings, patch);
+    a.data.save();
+  }
+
+  /** Những từ linh vật được phép nhắc, theo chế độ người dùng chọn. */
+  function pool() {
+    const a = app(); if (!a || !a.data) return [];
+    const s = conf(), ws = a.data.words || [];
+    if (s.buddyMode === 'pick') {
+      const ids = new Set(s.buddyWordIds || []);
+      return ws.filter(w => ids.has(w.id) && !w.suspended);
+    }
+    return ws.filter(w => !w.suspended && !w.learned &&
+      (!s.buddySetId || w.setId === s.buddySetId));
+  }
+
+  function drawBoard() {
+    if (!board) return;
+    if (!curWord) { board.classList.remove('on'); return; }
+    const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    board.innerHTML = `<div class="bz">${e(curWord.word)}</div>` +
+      (curWord.pinyin ? `<div class="bp">${e(curWord.pinyin)}</div>` : '') +
+      `<div class="bm">${e(curWord.meaning)}</div>`;
+    board.classList.add('on');
+  }
+
+  /** Đổi sang một từ khác trong danh sách; cố tránh lặp lại từ vừa hiện. */
+  function nextWord() {
+    const list = pool();
+    if (!list.length) { curWord = null; drawBoard(); return; }
+    let w = list[Math.floor(Math.random() * list.length)];
+    if (list.length > 1 && curWord && w.id === curWord.id)
+      w = list[(list.indexOf(w) + 1) % list.length];
+    curWord = w;
+    drawBoard();
+    doJump();
+  }
+
+  function startWordCycle() {
+    clearInterval(wordTimer);
+    nextWord();
+    const phut = Math.min(60, Math.max(1, Number(conf().buddyIntervalMin) || 5));
+    wordTimer = setInterval(nextWord, phut * 60000);
+  }
+
+  /** Hộp chọn từ. Dùng hộp thoại sẵn có của app nên trông đồng bộ với phần còn lại. */
+  function openPicker() {
+    const a = app();
+    if (!a || !a.ui || !a.ui.modal) return;
+    const esc = a.ui.esc || (s => String(s));
+    const words = a.data.words || [], sets = a.data.sets || [];
+    const sel = new Set(conf().buddyWordIds || []);
+    const f = { set: conf().buddySetId || '', q: '', onlyNew: false };
+    const LIMIT = 400;
+    const bo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+    const list = () => words.filter(w => {
+      if (w.suspended) return false;
+      if (f.set && w.setId !== f.set) return false;
+      if (f.onlyNew && w.learned) return false;
+      if (f.q) {
+        const q = bo(f.q);
+        if (!(w.word || '').includes(f.q) &&
+            !bo(w.pinyin || '').includes(q) &&
+            !bo(w.meaning || '').includes(q)) return false;
+      }
+      return true;
+    });
+
+    const body = `<div class="vstack" style="gap:10px">
+      <div class="row gap wrap" style="gap:8px">
+        <select class="vinput" data-pk-set style="max-width:200px"><option value="">Mọi bộ từ</option>${
+          sets.map(s => `<option value="${esc(s.id)}"${s.id === f.set ? ' selected' : ''}>${esc(s.icon || '')} ${esc(s.name)}</option>`).join('')}</select>
+        <input class="vinput" data-pk-q placeholder="Tìm Hán tự, pinyin hoặc nghĩa" style="flex:1;min-width:160px">
+        <label class="small" style="display:flex;align-items:center;gap:6px">
+          <input type="checkbox" data-pk-new> Chỉ từ chưa thuộc</label>
+      </div>
+      <div class="row gap wrap" style="gap:8px;align-items:center">
+        <button class="btn sm" data-pk-all>Chọn hết đang hiện</button>
+        <button class="btn sm" data-pk-none>Bỏ chọn đang hiện</button>
+        <button class="btn sm" data-pk-clear>Xoá hết lựa chọn</button>
+        <span class="small muted" data-pk-count></span>
+      </div>
+      <div data-pk-list style="max-height:46vh;overflow:auto;border:1px solid var(--line,#e3d9c8);border-radius:10px;padding:6px"></div>
+    </div>`;
+
+    a.ui.modal({
+      title: '🪧 Chọn từ cho bạn đồng hành nhắc',
+      body, wide: true,
+      actions: [
+        { label: 'Thôi' },
+        {
+          label: 'Lưu', primary: true, onClick: () => {
+            saveConf({ buddyWordIds: [...sel], buddyMode: 'pick' });
+            startWordCycle(); renderPanel();
+            a.ui.toast(`Bạn đồng hành sẽ nhắc ${sel.size} từ`, 'success');
+          }
+        }
+      ],
+      onOpen(bodyEl) {
+        const $ = s => bodyEl.querySelector(s);
+        const listEl = $('[data-pk-list]');
+        function draw() {
+          const rows = list();
+          $('[data-pk-count]').textContent = `Đã chọn ${sel.size} từ`;
+          listEl.innerHTML = rows.slice(0, LIMIT).map(w =>
+            `<label style="display:flex;gap:8px;align-items:center;padding:4px 2px">
+               <input type="checkbox" data-pk-id="${esc(w.id)}"${sel.has(w.id) ? ' checked' : ''}>
+               <b style="min-width:70px">${esc(w.word)}</b>
+               <span class="small muted" style="min-width:90px">${esc(w.pinyin || '')}</span>
+               <span class="small">${esc(w.meaning || '')}</span>
+             </label>`).join('') +
+            (rows.length > LIMIT ? `<div class="small muted" style="padding:6px">Còn ${rows.length - LIMIT} từ nữa — lọc hẹp lại để thấy hết.</div>` : '') +
+            (rows.length ? '' : '<div class="small muted" style="padding:6px">Không có từ nào khớp.</div>');
+        }
+        $('[data-pk-set]').onchange = e => { f.set = e.target.value; draw(); };
+        $('[data-pk-q]').oninput = e => { f.q = e.target.value.trim(); draw(); };
+        $('[data-pk-new]').onchange = e => { f.onlyNew = e.target.checked; draw(); };
+        $('[data-pk-all]').onclick = () => { list().slice(0, LIMIT).forEach(w => sel.add(w.id)); draw(); };
+        $('[data-pk-none]').onclick = () => { list().slice(0, LIMIT).forEach(w => sel.delete(w.id)); draw(); };
+        $('[data-pk-clear]').onclick = () => { sel.clear(); draw(); };
+        listEl.addEventListener('change', e => {
+          const id = e.target.dataset && e.target.dataset.pkId;
+          if (!id) return;
+          e.target.checked ? sel.add(id) : sel.delete(id);
+          $('[data-pk-count]').textContent = `Đã chọn ${sel.size} từ`;
+        });
+        draw();
+      }
+    });
+  }
+
+  /* Trang Từ vựng gọi vào đây khi bấm "Cho bạn đồng hành nhắc". */
+  window.TYSBuddy = {
+    picked: () => (conf().buddyWordIds || []).slice(),
+    /** App vừa tự sửa danh sách rồi lưu — chỉ cần dựng lại bảng. */
+    refresh() { startWordCycle(); if (panel) renderPanel(); },
+    setPicked(ids) {
+      saveConf({ buddyWordIds: [...new Set(ids)], buddyMode: 'pick' });
+      startWordCycle();
+      if (panel) renderPanel();
+    }
+  };
+
   /** Nghe các sự kiện có sẵn của app học từ vựng. */
   function hook(tries) {
     const VS = window.VS || window.VocaStudio;
@@ -190,6 +399,10 @@
       party(ok >= 80 ? 'Giỏi quá!' : ok >= 50 ? 'Cố thêm nào!' : 'Mai làm lại nhé');
     });
     VS.on('gameStart', () => say('Bắt đầu thôi!'));
+    // Dữ liệu đã sẵn sàng: dựng lại bảng chọn và bắt đầu cầm bảng từ.
+    renderPanel();
+    startWordCycle();
+    VS.on('save', () => { if (!curWord || !pool().some(w => w.id === curWord.id)) nextWord(); });
   }
 
   async function init() {
