@@ -298,51 +298,18 @@
     deskSync();   // đổi bảng từ ở đây thì ninja ngoài taskbar đổi theo
   }
 
-  /* ---- Ninja ngoài taskbar -------------------------------------------------
-   * VocaBuddyPet.exe mở sẵn một server nhỏ ở 127.0.0.1:47321. Đẩy đúng bảng từ
-   * đang chọn sang đó, để con ninja ngoài taskbar và linh vật trong app luôn
-   * nhắc cùng một bộ từ. Chỉ gửi đi, không đọc gì về.
+  /* ---- Nhân vật chạy ngoài taskbar ----------------------------------------
+   * Phần gửi từ sang VocaBuddyPet.exe nằm trong index.html (window.TYSNinja),
+   * không nằm ở đây: ai tắt linh vật trong trang thì file này thoát ngay từ
+   * dòng đầu, mà con ngoài taskbar vẫn phải được gửi từ. Ở đây chỉ mượn lại
+   * để hiện trạng thái trong bảng của linh vật.
    */
-  const DESK_URL = 'http://127.0.0.1:47321/words';
-  let desk = { ok: null, count: 0 };
-
-  function deskLabel() {
-    const s = conf(), a = app();
-    if (s.buddyMode === 'pick') return 'Từ bạn chọn';
-    const sets = (a && a.data && a.data.sets) || [];
-    const set = s.buddySetId ? sets.find(x => x.id === s.buddySetId) : null;
-    return (set ? set.name : 'Tất cả bộ từ') + ' (từ chưa thuộc)';
-  }
-
-  function deskText() {
-    if (desk.ok === null) return 'Đang kiểm tra…';
-    return desk.ok ? `🟢 Đã kết nối — đang nhắc ${desk.count} từ`
-                   : '⚪ Ninja chưa chạy — mở VocaBuddyPet.exe rồi bấm nút dưới';
-  }
+  const deskText = () => (window.TYSNinja ? window.TYSNinja.status() : 'Đang kiểm tra…');
 
   async function deskSync() {
-    const s = conf();
-    const words = pool()
-      .map(w => ({ w: w.word || '', p: w.pinyin || '', m: w.meaning || '' }))
-      .filter(x => x.w);
-    try {
-      const r = await fetch(DESK_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          v: 1,
-          interval: Math.min(60, Math.max(1, Number(s.buddyIntervalMin) || 5)),
-          set: deskLabel(),
-          words,
-        }),
-      });
-      const j = await r.json();
-      desk = { ok: !!j.ok, count: j.count || 0 };
-    } catch { desk = { ok: false, count: 0 }; }
-    const txt = deskText();
+    if (window.TYSNinja) await window.TYSNinja.sync();
     const out = panel && panel.querySelector('[data-bd-desk]');
-    if (out) out.textContent = txt;
-    const st = document.getElementById('st-buddy-desk');   // bảng trong trang Cài đặt
-    if (st) st.textContent = txt;
+    if (out) out.textContent = deskText();
   }
 
   /* ---- Ảnh nhân vật do người dùng tự tải lên ------------------------------
@@ -755,10 +722,8 @@
     requestAnimationFrame(tick);
     hook(40);
 
-    // Mở app lên là ninja ngoài taskbar có bộ từ mới nhất; sau đó dò lại mỗi
-    // phút để bật app trước hay sau ninja cũng ăn.
+    // index.html đã tự dò lại mỗi phút; đây chỉ là lần đầu cho nhanh.
     deskSync();
-    setInterval(deskSync, 60000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

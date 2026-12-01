@@ -2187,7 +2187,7 @@ registerPage({
         <p class="muted small">Con vật đi dạo trên thanh taskbar Windows, ngoài trình duyệt. Mở <b>VocaBuddyPet.exe</b> trong thư mục VocaBuddyPet trên Desktop; nó lấy bộ từ và nhịp đổi từ đặt ngay dưới đây, miễn là TYS đang mở.</p>
         <div class="row gap wrap" style="margin-bottom:10px">
           <button class="btn" id="st-buddy-send">Gửi bộ từ sang nhân vật</button>
-          <span class="small" id="st-buddy-desk">${Buddy.deskStatus()}</span>
+          <span class="small" id="st-buddy-desk">${Ninja.status()}</span>
         </div>
         <div class="setting"><div class="t"><b>Nhắc những từ nào</b><span>${s.buddyMode === 'pick' ? `Chỉ những từ bạn tự chọn — đang chọn <b>${(s.buddyWordIds || []).filter(id => d.words.some(w => w.id === id)).length}</b> từ` : 'Các từ chưa thuộc trong bộ từ (chương) bên dưới'}</span></div><select class="input" id="st-buddy-mode" style="width:220px"><option value="set" ${s.buddyMode !== 'pick' ? 'selected' : ''}>Theo bộ từ (chương)</option><option value="pick" ${s.buddyMode === 'pick' ? 'selected' : ''}>Chỉ những từ tôi chọn</option></select></div>
         ${s.buddyMode === 'pick'
@@ -2214,16 +2214,16 @@ registerPage({
       Buddy.setSpriteFile(f, ok => { if (ok) { toast('Đã cập nhật ảnh nhân vật.', 'success'); Router.refresh(); } });
     };
     $('#st-buddy-clear', el)?.addEventListener('click', () => { Buddy.clearSprite(); Router.refresh(); });
-    $('#st-buddy-send', el).onclick = () => { $('#st-buddy-desk', el).textContent = 'Đang gửi…'; Buddy.refresh(); };
+    $('#st-buddy-send', el).onclick = () => { $('#st-buddy-desk', el).textContent = 'Đang gửi…'; Ninja.sync(); };
     $('#st-buddy-mode', el).onchange = e => {
-      s.buddyMode = e.target.value; save(); Buddy.refresh(); Router.refresh();
+      s.buddyMode = e.target.value; save(); Buddy.refresh(); Ninja.sync(); Router.refresh();
       if (s.buddyMode === 'pick' && !(s.buddyWordIds || []).length) Buddy.openPicker();
     };
-    $('#st-buddy-set', el)?.addEventListener('change', e => { s.buddySetId = e.target.value; save(); Buddy.refresh(); });
+    $('#st-buddy-set', el)?.addEventListener('change', e => { s.buddySetId = e.target.value; save(); Buddy.refresh(); Ninja.sync(); });
     $('#st-buddy-pick', el)?.addEventListener('click', () => Buddy.openPicker());
     $('#st-buddy-frames', el).onchange = e => { Buddy.setFrames(e.target.value); Router.refresh(); };
     $('#st-buddy-min', el).oninput = e => { $('#st-buddy-min-out', el).textContent = e.target.value + ' phút'; };
-    $('#st-buddy-min', el).onchange = e => { s.buddyIntervalMin = +e.target.value; save(); Buddy.refresh(); };
+    $('#st-buddy-min', el).onchange = e => { s.buddyIntervalMin = +e.target.value; save(); Buddy.refresh(); Ninja.sync(); };
 
     $('[data-seg="theme"]', el).onclick = e => { const b = e.target.closest('button'); if (!b) return; s.theme = b.dataset.v; applyTheme(); save(); Router.refresh(); };
     $('#st-sound', el).onchange = e => { s.sound = e.target.checked; save(); };
@@ -2645,6 +2645,70 @@ function vPagination(page, totalPages, totalItems, itemsName = 'từ') {
   // Gốc VocaPy: nút "Sau" luôn bị khoá do lỗi (i===i); ở đây cho bấm được
   return `<div class="vrow" style="justify-content:center;padding:16px 0;gap:8px;flex-wrap:wrap">${vb('«', { v: 'outline', size: 'sm', attrs: 'data-pg="1"', disabled: page === 1 })}${vb('Trước', { v: 'outline', size: 'sm', attrs: `data-pg="${page - 1}"`, disabled: page === 1 })}<div class="vrow" style="gap:4px">${nums}</div>${vb('Sau', { v: 'outline', size: 'sm', attrs: `data-pg="${page + 1}"`, disabled: page === totalPages })}${vb('»', { v: 'outline', size: 'sm', attrs: `data-pg="${totalPages}"`, disabled: page === totalPages })}<span class="fs-sm" style="color:var(--cr7-gray-500);margin-left:8px">Trang ${page}/${totalPages} (${totalItems} ${itemsName})</span></div>`;
 }
+/* Nhân vật chạy nhảy trên màn hình (VocaBuddyPet.exe).
+ *
+ * Phải đứng độc lập với linh vật trong trang: ai tắt linh vật đi thì mascot.js
+ * thoát ngay từ dòng đầu, mà con chạy ngoài taskbar vẫn phải được gửi từ.
+ * VocaBuddyPet.exe mở sẵn một server nhỏ ở 127.0.0.1:47321; ở đây chỉ gửi đi,
+ * không đọc gì về.
+ */
+const Ninja = {
+  url: 'http://127.0.0.1:47321/words',
+  state: { ok: null, count: 0 },
+
+  pool() {
+    const d = Store.data, s = d.settings;
+    if (s.buddyMode === 'pick') {
+      const ids = new Set(s.buddyWordIds || []);
+      return d.words.filter(w => ids.has(w.id) && !w.suspended);
+    }
+    return d.words.filter(w => !w.suspended && !w.learned && (!s.buddySetId || w.setId === s.buddySetId));
+  },
+
+  label() {
+    const s = Store.data.settings;
+    if (s.buddyMode === 'pick') return 'Từ bạn chọn';
+    const set = s.buddySetId ? Store.data.sets.find(x => x.id === s.buddySetId) : null;
+    return (set ? set.name : 'Tất cả bộ từ') + ' (từ chưa thuộc)';
+  },
+
+  status() {
+    if (this.state.ok === null) return 'Đang kiểm tra…';
+    return this.state.ok ? `🟢 Đã kết nối — đang nhắc ${this.state.count} từ`
+                         : '⚪ Chưa chạy — mở VocaBuddyPet.exe rồi bấm nút bên trái';
+  },
+
+  async sync() {
+    const s = Store.data.settings;
+    const words = this.pool()
+      .map(w => ({ w: w.word || '', p: w.pinyin || '', m: w.meaning || '' }))
+      .filter(x => x.w);
+    try {
+      const r = await fetch(this.url, {
+        method: 'POST',
+        body: JSON.stringify({
+          v: 1,
+          interval: Math.min(60, Math.max(1, Number(s.buddyIntervalMin) || 5)),
+          set: this.label(),
+          words,
+        }),
+      });
+      const j = await r.json();
+      this.state = { ok: !!j.ok, count: j.count || 0 };
+    } catch { this.state = { ok: false, count: 0 }; }
+    const out = document.getElementById('st-buddy-desk');
+    if (out) out.textContent = this.status();
+    return this.state;
+  },
+
+  start() {
+    if (this._timer) return;
+    this.sync();
+    this._timer = setInterval(() => this.sync(), 60000);
+  },
+};
+window.TYSNinja = Ninja;
+
 /* Cầu nối sang mascot.js. Bảng Cài đặt gọi qua đây, để mascot.js nạp sau
    hay chưa nạp xong thì trang Cài đặt vẫn mở được chứ không vỡ. */
 const Buddy = {
@@ -4945,6 +5009,7 @@ Registry.pages.get('home').render=(el,...args)=>{const old=originalHomeRender(el
   Router.start();
   Bus.emit('ready', API);
   Sync.start();
+  Ninja.start();   // gửi bộ từ sang nhân vật chạy ngoài taskbar, kể cả khi đã tắt linh vật trong trang
 })();
 
 </script>
