@@ -150,7 +150,15 @@
       <label style="display:block;margin-top:8px;font:12px system-ui,sans-serif;color:#6b5a48">
         Đổi từ mỗi <b data-bd-out>${Math.min(60, Math.max(1, Number(s.buddyIntervalMin) || 5))}</b> phút
         <input type="range" min="1" max="60" value="${Math.min(60, Math.max(1, Number(s.buddyIntervalMin) || 5))}" data-bd-min style="width:100%">
-      </label>`;
+      </label>
+      <div style="margin-top:9px;border-top:1px solid #e3d9c8;padding-top:9px">
+        <h4 style="margin:0 0 4px">Ninja chạy trên thanh taskbar</h4>
+        <div style="font:12px/1.45 system-ui,sans-serif;color:#6b5a48">
+          Mở <b>VocaBuddyPet.exe</b> (thư mục VocaBuddyPet trên Desktop). Nó nhắc đúng bảng từ chọn ở trên.
+        </div>
+        <div data-bd-desk style="margin-top:6px;font:12px system-ui,sans-serif;color:#6b5a48">${deskText()}</div>
+        <button data-bd-desk-now style="width:100%;margin-top:6px">Gửi bảng từ này sang ninja</button>
+      </div>`;
     panel.appendChild(box);
 
     box.querySelectorAll('[data-bd-mode]').forEach(b => {
@@ -163,6 +171,12 @@
     const minIn = box.querySelector('[data-bd-min]');
     minIn.oninput = e => { box.querySelector('[data-bd-out]').textContent = e.target.value; };
     minIn.onchange = e => { saveConf({ buddyIntervalMin: Number(e.target.value) }); startWordCycle(); };
+
+    box.querySelector('[data-bd-desk-now]').onclick = () => {
+      box.querySelector('[data-bd-desk]').textContent = 'Đang gửi…';
+      deskSync();
+    };
+    deskSync();   // mở bảng ra là biết ngay ninja ngoài taskbar có chạy không
 
     const noi = document.createElement('button');
     noi.textContent = '📺 Thả ra màn hình';
@@ -281,6 +295,51 @@
     const a = app(); if (!a || !a.data) return;
     Object.assign(a.data.settings, patch);
     a.data.save();
+    deskSync();   // đổi bảng từ ở đây thì ninja ngoài taskbar đổi theo
+  }
+
+  /* ---- Ninja ngoài taskbar -------------------------------------------------
+   * VocaBuddyPet.exe mở sẵn một server nhỏ ở 127.0.0.1:47321. Đẩy đúng bảng từ
+   * đang chọn sang đó, để con ninja ngoài taskbar và linh vật trong app luôn
+   * nhắc cùng một bộ từ. Chỉ gửi đi, không đọc gì về.
+   */
+  const DESK_URL = 'http://127.0.0.1:47321/words';
+  let desk = { ok: null, count: 0 };
+
+  function deskLabel() {
+    const s = conf(), a = app();
+    if (s.buddyMode === 'pick') return 'Từ bạn chọn';
+    const sets = (a && a.data && a.data.sets) || [];
+    const set = s.buddySetId ? sets.find(x => x.id === s.buddySetId) : null;
+    return (set ? set.name : 'Tất cả bộ từ') + ' (từ chưa thuộc)';
+  }
+
+  function deskText() {
+    if (desk.ok === null) return 'Đang kiểm tra…';
+    return desk.ok ? `🟢 Đã kết nối — đang nhắc ${desk.count} từ`
+                   : '⚪ Ninja chưa chạy — mở VocaBuddyPet.exe rồi bấm nút dưới';
+  }
+
+  async function deskSync() {
+    const s = conf();
+    const words = pool()
+      .map(w => ({ w: w.word || '', p: w.pinyin || '', m: w.meaning || '' }))
+      .filter(x => x.w);
+    try {
+      const r = await fetch(DESK_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          v: 1,
+          interval: Math.min(60, Math.max(1, Number(s.buddyIntervalMin) || 5)),
+          set: deskLabel(),
+          words,
+        }),
+      });
+      const j = await r.json();
+      desk = { ok: !!j.ok, count: j.count || 0 };
+    } catch { desk = { ok: false, count: 0 }; }
+    const out = panel && panel.querySelector('[data-bd-desk]');
+    if (out) out.textContent = deskText();
   }
 
   /** Những từ linh vật được phép nhắc, theo chế độ người dùng chọn. */
@@ -614,6 +673,11 @@
     last = now();
     requestAnimationFrame(tick);
     hook(40);
+
+    // Mở app lên là ninja ngoài taskbar có bộ từ mới nhất; sau đó dò lại mỗi
+    // phút để bật app trước hay sau ninja cũng ăn.
+    deskSync();
+    setInterval(deskSync, 60000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
