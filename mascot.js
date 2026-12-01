@@ -338,8 +338,84 @@
       const j = await r.json();
       desk = { ok: !!j.ok, count: j.count || 0 };
     } catch { desk = { ok: false, count: 0 }; }
+    const txt = deskText();
     const out = panel && panel.querySelector('[data-bd-desk]');
-    if (out) out.textContent = deskText();
+    if (out) out.textContent = txt;
+    const st = document.getElementById('st-buddy-desk');   // bảng trong trang Cài đặt
+    if (st) st.textContent = txt;
+  }
+
+  /* ---- Ảnh nhân vật do người dùng tự tải lên ------------------------------
+   * Dựng thành một "nhân vật" như mọi nhân vật trong characters.json, nên mọi
+   * phần còn lại (đi, nhảy, khung nổi) chạy y nguyên, không phải sửa gì thêm.
+   */
+  const CUSTOM_ID = 'anh-cua-toi';
+
+  function buildCustom(dataUrl, frames, done) {
+    const img = new Image();
+    img.onload = () => {
+      const n = Math.max(1, Math.min(12, Number(frames) || 4));
+      const c = {
+        id: CUSTOM_ID, name: 'Ảnh của tôi', sheet: dataUrl,
+        frameW: Math.round(img.width / n), frameH: img.height, frames: n, scale: 1,
+      };
+      chars = chars.filter(x => x.id !== CUSTOM_ID).concat([c]);
+      done(c);
+    };
+    img.onerror = () => done(null);
+    img.src = dataUrl;
+  }
+
+  function setSpriteFile(file, cb) {
+    const fr = new FileReader();
+    fr.onerror = () => { keu('Không đọc được ảnh này'); cb && cb(false); };
+    fr.onload = () => {
+      const url = String(fr.result);
+      buildCustom(url, conf().buddyFrames || 4, c => {
+        if (!c) { keu('Không đọc được ảnh này'); cb && cb(false); return; }
+        saveConf({ buddySprite: url });
+        write(PICK_KEY, CUSTOM_ID);
+        apply(c);
+        if (panel) renderPanel();
+        cb && cb(true);
+      });
+    };
+    fr.readAsDataURL(file);
+  }
+
+  function clearSprite() {
+    saveConf({ buddySprite: null });
+    chars = chars.filter(x => x.id !== CUSTOM_ID);
+    const c = chars[0];
+    if (c) { write(PICK_KEY, c.id); apply(c); }
+    if (panel) renderPanel();
+  }
+
+  function setFrames(n) {
+    const f = Math.max(1, Math.min(12, Number(n) || 4));
+    saveConf({ buddyFrames: f });
+    const url = conf().buddySprite;
+    if (url) buildCustom(url, f, c => { if (c && cur && cur.id === CUSTOM_ID) apply(c); });
+  }
+
+  /** Mở lại app mà trước đó đang dùng ảnh riêng thì dựng lại ảnh đó. */
+  function restoreCustom() {
+    const url = conf().buddySprite;
+    if (!url || chars.some(c => c.id === CUSTOM_ID)) return;
+    buildCustom(url, conf().buddyFrames || 4, c => {
+      if (c && read(PICK_KEY) === CUSTOM_ID) apply(c);
+      if (panel) renderPanel();
+    });
+  }
+
+  const floating = () => !!document.pictureInPictureElement ||
+    !!(fVid && fVid.webkitPresentationMode === 'picture-in-picture');
+
+  function floatOff() {
+    try {
+      if (document.pictureInPictureElement) document.exitPictureInPicture();
+      else if (fVid && fVid.webkitSetPresentationMode) fVid.webkitSetPresentationMode('inline');
+    } catch (err) { console.warn('[TYS] không đóng được khung nổi:', err); }
   }
 
   /** Những từ linh vật được phép nhắc, theo chế độ người dùng chọn. */
@@ -632,7 +708,11 @@
       saveConf({ buddyWordIds: [...new Set(ids)], buddyMode: 'pick' });
       startWordCycle();
       if (panel) renderPanel();
-    }
+    },
+    // Bảng "Bạn đồng hành từ vựng" trong trang Cài đặt gọi những cái dưới đây.
+    floating, floatOff, openPicker, deskStatus: deskText, syncDesktop: deskSync,
+    setSpriteFile, clearSprite, setFrames,
+    floatOn() { openFloat(); },
   };
 
   /** Nghe các sự kiện có sẵn của app học từ vựng. */
@@ -649,6 +729,7 @@
     });
     VS.on('gameStart', () => say('Bắt đầu thôi!'));
     // Dữ liệu đã sẵn sàng: dựng lại bảng chọn và bắt đầu cầm bảng từ.
+    restoreCustom();
     renderPanel();
     startWordCycle();
     VS.on('save', () => { if (!curWord || !pool().some(w => w.id === curWord.id)) nextWord(); });
