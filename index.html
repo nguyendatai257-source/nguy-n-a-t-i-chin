@@ -2181,12 +2181,18 @@ registerPage({
           <label class="btn sm" style="cursor:pointer"><input type="file" id="st-buddy-file" accept="image/png,image/*" hidden>🖼 Tải ảnh nhân vật (sprite sheet)</label>
           ${s.buddySprite ? '<button class="btn sm" id="st-buddy-clear">Xoá ảnh, dùng icon mặc định</button>' : ''}
         </div>
-        <div class="setting"><div class="t"><b>Ninja chạy nhảy trên màn hình</b><span>Mở VocaBuddyPet.exe (thư mục VocaBuddyPet trên Desktop): ninja đi dạo trên thanh taskbar, tự lấy từ theo bộ từ và thời gian chọn bên dưới khi app này đang mở.</span></div><span class="small" id="st-buddy-desk" style="max-width:260px;text-align:right">${Buddy.deskStatus()}</span></div>
-        <div class="setting"><div class="t"><b>Ninja nhắc những từ nào</b><span>${s.buddyMode === 'pick' ? `Chỉ những từ bạn tự chọn — đang chọn <b>${(s.buddyWordIds || []).filter(id => d.words.some(w => w.id === id)).length}</b> từ` : 'Các từ chưa thuộc trong bộ từ (chương) bên dưới'}</span></div><select class="input" id="st-buddy-mode" style="width:220px"><option value="set" ${s.buddyMode !== 'pick' ? 'selected' : ''}>Theo bộ từ (chương)</option><option value="pick" ${s.buddyMode === 'pick' ? 'selected' : ''}>Chỉ những từ tôi chọn</option></select></div>
-        ${s.buddyMode === 'pick'
-          ? `<div class="setting"><div class="t"><b>Danh sách từ cho ninja</b><span>Chọn bộ từ, tích đúng những từ muốn học. Cũng có thể tích từ trong trang Từ vựng rồi bấm «Cho ninja nhắc».</span></div><button class="btn" id="st-buddy-pick">🥷 Chọn từ cho ninja</button></div>`
-          : `<div class="setting"><div class="t"><b>Học theo bộ từ (chương)</b><span>Chỉ lấy từ chưa thuộc trong bộ từ này; để trống = mọi bộ từ. Muốn chọn đúng từng từ, đổi sang «Chỉ những từ tôi chọn».</span></div><select class="input" id="st-buddy-set" style="width:200px">${setsOptions(s.buddySetId, 'Tất cả bộ từ (ngẫu nhiên)')}</select></div>`}
         <div class="setting"><div class="t"><b>Số khung hình trong ảnh</b><span>Mỗi nhân vật nên có 4 khung animation xếp ngang</span></div><input type="number" class="input" id="st-buddy-frames" min="1" max="12" value="${s.buddyFrames || 4}" style="width:80px"></div>
+      </section>
+      <section class="card"><h3>Nhân vật chạy nhảy trên màn hình</h3>
+        <p class="muted small">Con vật đi dạo trên thanh taskbar Windows, ngoài trình duyệt. Mở <b>VocaBuddyPet.exe</b> trong thư mục VocaBuddyPet trên Desktop; nó lấy bộ từ và nhịp đổi từ đặt ngay dưới đây, miễn là TYS đang mở.</p>
+        <div class="row gap wrap" style="margin-bottom:10px">
+          <button class="btn" id="st-buddy-send">Gửi bộ từ sang nhân vật</button>
+          <span class="small" id="st-buddy-desk">${Buddy.deskStatus()}</span>
+        </div>
+        <div class="setting"><div class="t"><b>Nhắc những từ nào</b><span>${s.buddyMode === 'pick' ? `Chỉ những từ bạn tự chọn — đang chọn <b>${(s.buddyWordIds || []).filter(id => d.words.some(w => w.id === id)).length}</b> từ` : 'Các từ chưa thuộc trong bộ từ (chương) bên dưới'}</span></div><select class="input" id="st-buddy-mode" style="width:220px"><option value="set" ${s.buddyMode !== 'pick' ? 'selected' : ''}>Theo bộ từ (chương)</option><option value="pick" ${s.buddyMode === 'pick' ? 'selected' : ''}>Chỉ những từ tôi chọn</option></select></div>
+        ${s.buddyMode === 'pick'
+          ? `<div class="setting"><div class="t"><b>Danh sách từ cho nhân vật</b><span>Chọn bộ từ, tích đúng những từ muốn học. Cũng có thể tích từ trong trang Từ vựng rồi cho nhân vật nhắc.</span></div><button class="btn" id="st-buddy-pick">Chọn từ cho nhân vật</button></div>`
+          : `<div class="setting"><div class="t"><b>Học theo bộ từ (chương)</b><span>Chỉ lấy từ chưa thuộc trong bộ từ này; để trống = mọi bộ từ. Muốn chọn đúng từng từ, đổi sang «Chỉ những từ tôi chọn».</span></div><select class="input" id="st-buddy-set" style="width:200px">${setsOptions(s.buddySetId, 'Tất cả bộ từ (ngẫu nhiên)')}</select></div>`}
         <div class="setting"><div class="t"><b>Đổi từ mới mỗi</b></div><div class="row gap"><input type="range" id="st-buddy-min" min="1" max="60" step="1" value="${s.buddyIntervalMin || 5}"><span class="mono fs-sm" id="st-buddy-min-out">${s.buddyIntervalMin || 5} phút</span></div></div>
       </section>
       <section class="card"><h3>Dữ liệu</h3>
@@ -2208,6 +2214,7 @@ registerPage({
       Buddy.setSpriteFile(f, ok => { if (ok) { toast('Đã cập nhật ảnh nhân vật.', 'success'); Router.refresh(); } });
     };
     $('#st-buddy-clear', el)?.addEventListener('click', () => { Buddy.clearSprite(); Router.refresh(); });
+    $('#st-buddy-send', el).onclick = () => { $('#st-buddy-desk', el).textContent = 'Đang gửi…'; Buddy.refresh(); };
     $('#st-buddy-mode', el).onchange = e => {
       s.buddyMode = e.target.value; save(); Buddy.refresh(); Router.refresh();
       if (s.buddyMode === 'pick' && !(s.buddyWordIds || []).length) Buddy.openPicker();
