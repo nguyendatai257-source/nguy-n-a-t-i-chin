@@ -824,6 +824,9 @@ body.cr7-world{background:var(--bg);color:var(--text);font-family:"Segoe UI",Ari
 .vp-qn{width:24px;height:24px;flex:none;border-radius:999px;background:var(--o);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
 .vp-qk{font-size:13px;color:var(--m)}
 .vp-qp{margin-left:auto;font-size:12px;font-weight:800;color:var(--o)}
+.vp-qb{width:26px;height:26px;flex:none;border-radius:999px;border:0;background:var(--b);color:#fff;font-size:11px;cursor:pointer}
+.vp-qb[disabled]{opacity:.35;cursor:default}
+.vp-qn2{font-size:11px;color:var(--m)}
 .vp-de2{font-size:18px;line-height:1.8;margin:0 0 12px}
 .vp-pass{border:1px solid var(--l);border-radius:12px;padding:13px 15px;font-size:17px;line-height:1.9;margin:0 0 12px}
 .vp-blank{display:inline-block;min-width:42px;border-bottom:2px solid var(--m);margin:0 4px}
@@ -5339,7 +5342,7 @@ const Exam = {
 
 /* Đọc thẳng bằng giọng zh, không đi qua Speech của phần từ vựng — ở đó người
    dùng có thể đang để chế độ đọc pinyin, lời thoại sẽ ra sai. */
-function docHan(text, rate = 1) {
+function docHan(text, rate = 1, xong) {
   try {
     speechSynthesis.cancel();
     if (Speech.refresh) Speech.refresh();
@@ -5347,6 +5350,7 @@ function docHan(text, rate = 1) {
     if (Speech.voice) { u.voice = Speech.voice; u.lang = Speech.voice.lang; }
     else u.lang = 'zh-CN';
     u.rate = rate;
+    if (xong) { u.onend = xong; u.onerror = xong; }
     speechSynthesis.speak(u);
     return true;
   } catch { return false; }
@@ -5534,6 +5538,15 @@ function veLamBai(el, d, che) {
   let nay = 0;               // trang nhóm đang xem
 
   const idCau = (pi, gi, ci) => `${pi}.${gi}.${ci}`;
+  // Mỗi câu nghe là MỘT đoạn riêng, đánh số chạy suốt phần Nghe (đoạn 1/40), như đề thật
+  const doan = [];
+  d.phan.forEach((p, pi) => p.nhom.forEach((g, gi) => g.cau.forEach((c, ci) => {
+    if (c.loi) doan.push({ id: idCau(pi, gi, ci), loi: c.loi });
+  })));
+  const viTri = {}; doan.forEach((x, i) => { viTri[x.id] = i; });
+  // Bỏ nhãn người nói, thay bằng quãng nghỉ, không thì máy đọc luôn chữ "nam", "nữ"
+  const sach = t => String(t).replace(/[男女]\s*[：:]\s*/g, '，').replace(/^，/, '');
+  let dangDoan = 0, dangChay = false;
   const daLam = id => dap[id] !== undefined && dap[id] !== '';
   const soDaLam = () => Object.keys(dap).filter(daLam).length;
   const chuCau = s => esc(s).replace(/___/g, '<span class="vp-blank">　</span>');
@@ -5570,8 +5583,12 @@ function veLamBai(el, d, che) {
       than = `<p class="zh vp-de2">${esc(c.de).replace(/___/g, `<b>${esc(c.goi || '')}</b><span class="vp-blank">　</span>`)}</p>
         <input class="vp-in zh" data-go="${id}" value="${esc(chon || '')}" placeholder="Điền từ thích hợp...">`;
     }
+    const k = viTri[id];
+    const nut = k === undefined ? '' :
+      `<button class="vp-qb" data-nghe1="${id}"${thi && (daNghe[k] || 0) >= 2 ? ' disabled' : ''} title="Nghe đoạn ${k + 1}">▶</button>`
+      + `<span class="vp-qn2" data-con="${id}">${thi ? `còn ${Math.max(0, 2 - (daNghe[k] || 0))} lần` : 'đoạn ' + (k + 1)}</span>`;
     return `<div class="vp-q" data-cau="${id}">
-      <div class="vp-qh"><span class="vp-qn">${n}</span><span class="vp-qk">${esc(g.dang === 'ghep' && g.kho && window.TYSHinh && d.phan[pi].ten === 'Nghe' ? 'Ghép ảnh với audio' : g.ten)}</span><span class="vp-qp">${diem} điểm</span></div>
+      <div class="vp-qh"><span class="vp-qn">${n}</span>${nut}<span class="vp-qk">${esc(g.dang === 'ghep' && g.kho && window.TYSHinh && d.phan[pi].ten === 'Nghe' ? 'Ghép ảnh với audio' : g.ten)}</span><span class="vp-qp">${diem} điểm</span></div>
       ${than}</div>`;
   }
 
@@ -5579,7 +5596,8 @@ function veLamBai(el, d, che) {
     const N = nhoms[nay];
     const { p, pi, g, gi } = N;
     const loiNhom = g.cau.map(c => c.loi).filter(Boolean).join('　');
-    const con = thi ? 2 - (daNghe['n' + nay] || 0) : null;
+    const idsNhom = g.cau.map((c, ci) => idCau(pi, gi, ci)).filter(id => viTri[id] !== undefined);
+    if (idsNhom.length && (dangDoan < viTri[idsNhom[0]] || dangDoan > viTri[idsNhom[idsNhom.length - 1]])) dangDoan = viTri[idsNhom[0]];
     el.innerHTML = `<div class="vp">
       <div class="vp-top">
         <button class="vp-exit" data-thoat>‹ Thoát</button>
@@ -5589,9 +5607,9 @@ function veLamBai(el, d, che) {
       <div class="vp-lay">
         <div>
           ${loiNhom ? `<div class="vp-play">
-            <button class="vp-pb" data-nghe${thi && con <= 0 ? ' disabled' : ''}>▶</button>
-            <p class="vp-ph">Phần ${esc(p.ten)} · đoạn ${nay + 1}/${nhoms.length}</p>
-            <span class="vp-pm">${thi ? `Còn ${Math.max(0, con)} lần nghe` : 'Nghe không giới hạn'}
+            <button class="vp-pb" data-nghe>▶</button>
+            <p class="vp-ph" data-doan>Phần ${esc(p.ten)} · đoạn ${dangDoan + 1}/${doan.length}</p>
+            <span class="vp-pm">${thi ? 'Mỗi đoạn nghe được 2 lần' : 'Nghe không giới hạn'}
               <select class="vp-toc">${[0.75, 0.9, 1, 1.1, 1.25].map(v => `<option value="${v}"${v === toc ? ' selected' : ''}>${v}x</option>`).join('')}</select></span>
           </div>` : ''}
           <section class="vp-grp">
@@ -5639,19 +5657,44 @@ function veLamBai(el, d, che) {
     el.querySelectorAll('[data-dap]').forEach(b => b.onclick = () => { dap[b.dataset.dap] = Number(b.dataset.gt); ve(); });
     el.querySelectorAll('[data-go]').forEach(i => i.oninput = () => { dap[i.dataset.go] = i.value.trim(); });
     const sel = el.querySelector('.vp-toc'); if (sel) sel.onchange = () => { toc = Number(sel.value) || 1; };
+    function moiNut() {
+      el.querySelectorAll('[data-nghe1]').forEach(b => {
+        const k = viTri[b.dataset.nghe1];
+        if (thi) b.disabled = (daNghe[k] || 0) >= 2;
+        const o = el.querySelector(`[data-con="${b.dataset.nghe1}"]`);
+        if (o && thi) o.textContent = `còn ${Math.max(0, 2 - (daNghe[k] || 0))} lần`;
+      });
+    }
+    function doc1(i, tiep) {
+      if (!dangChay) return;
+      dangDoan = i;
+      const nhan = el.querySelector('[data-doan]');
+      if (nhan) nhan.textContent = `Phần ${p.ten} · đoạn ${i + 1}/${doan.length}`;
+      daNghe[i] = (daNghe[i] || 0) + 1;
+      moiNut();
+      if (!docHan(sach(doan[i].loi), toc, () => { if (tiep) setTimeout(tiep, 900); })) {
+        dangChay = false;
+        toast('Máy chưa có giọng tiếng Trung. Cài gói ngôn ngữ Trung trong Windows.', 'warning');
+      }
+    }
+    // Thanh trên cùng: đọc lần lượt từng đoạn của nhóm, không dồn thành một mạch
     const phat = el.querySelector('[data-nghe]');
     if (phat) phat.onclick = () => {
-      const k = 'n' + nay;
-      if (thi && (daNghe[k] || 0) >= 2) return;
-      // Bỏ nhãn người nói, thay bằng quãng nghỉ, không thì máy đọc luôn chữ "nam", "nữ"
-      const loi = loiNhom.replace(/[男女]\s*[：:]\s*/g, '，').replace(/^，/, '');
-      if (!docHan(loi, toc)) { toast('Máy chưa có giọng tiếng Trung. Cài gói ngôn ngữ Trung trong Windows.', 'warning'); return; }
-      daNghe[k] = (daNghe[k] || 0) + 1;
-      if (thi) ve();
+      const con = idsNhom.map(id => viTri[id]).filter(i => !thi || (daNghe[i] || 0) < 2);
+      if (!con.length) { toast('Các đoạn trong nhóm này đã nghe đủ 2 lần.', 'info'); return; }
+      dangChay = true;
+      const chay = j => { if (j < con.length) doc1(con[j], () => chay(j + 1)); else dangChay = false; };
+      chay(0);
     };
+    el.querySelectorAll('[data-nghe1]').forEach(b => b.onclick = () => {
+      const i = viTri[b.dataset.nghe1];
+      if (thi && (daNghe[i] || 0) >= 2) return;
+      dangChay = true;
+      doc1(i, () => { dangChay = false; });
+    });
   }
 
-  function dung() { clearInterval(dongHo); speechSynthesis.cancel(); }
+  function dung() { dangChay = false; clearInterval(dongHo); speechSynthesis.cancel(); }
 
   function nop() {
     if (daNop) return;
