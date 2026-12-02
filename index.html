@@ -812,6 +812,12 @@ body.cr7-world{background:var(--bg);color:var(--text);font-family:"Segoe UI",Ari
 .vp-bank{border:1px solid var(--l);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .vp-bt{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--m);margin:0 0 10px}
 .vp-bline{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:16px}
+.vp-imgs{display:flex;gap:14px;flex-wrap:wrap}
+.vp-img{width:104px;text-align:center}
+.vp-img figure{margin:0;height:104px;border:1px solid var(--l);border-radius:12px;background:#fff;display:grid;place-items:center;padding:8px;overflow:hidden}
+.vp-img figure svg{width:100%;height:100%;display:block}
+.vp-img figure span{font-size:13px;line-height:1.4;color:var(--m)}
+.vp-img b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:999px;background:var(--o);color:#fff;font-size:12px;font-weight:800;margin-top:7px}
 .vp-key{width:22px;height:22px;flex:none;border-radius:999px;background:var(--o);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
 .vp-q{border:1px solid var(--l);border-radius:14px;padding:13px 14px;margin-bottom:12px}
 .vp-qh{display:flex;align-items:center;gap:9px;margin-bottom:11px}
@@ -5498,6 +5504,17 @@ function veChiTietDe(el, d) {
 }
 
 // ---- Trang 4: làm bài ----------------------------------------------------
+// Kho đáp án: nhóm nghe dạng ghép thì bày hình như đề thi thật, còn lại bày chữ
+function veKho(g, coLoi) {
+  const anh = coLoi && g.dang === 'ghep' && window.TYSHinh;
+  if (!anh) return g.kho.map((t, i) =>
+    `<div class="vp-bline"><span class="vp-key">${String.fromCharCode(65 + i)}</span><span class="zh">${esc(t)}</span></div>`).join('');
+  return `<div class="vp-imgs">${g.kho.map((t, i) => {
+    const h = window.TYSHinh.tim(t);
+    return `<div class="vp-img"><figure>${h || `<span class="zh">${esc(t)}</span>`}</figure><b>${String.fromCharCode(65 + i)}</b></div>`;
+  }).join('')}</div>`;
+}
+
 function veLamBai(el, d, che) {
   const thi = che === 'thi';
   const dap = {};            // id câu -> đáp án đã chọn
@@ -5578,8 +5595,7 @@ function veLamBai(el, d, che) {
           <section class="vp-grp">
             <div class="vp-gh"><span class="vp-kind">${esc(g.ten)}</span><span class="vp-gn">${esc(p.ten)} · Nhóm ${nay + 1}/${nhoms.length}</span></div>
             ${g.huong ? `<p class="vp-huong">${esc(g.huong)}</p>` : ''}
-            ${g.kho ? `<div class="vp-bank"><p class="vp-bt">KHO ĐÁP ÁN CHUNG</p>${g.kho.map((t, i) =>
-              `<div class="vp-bline"><span class="vp-key">${String.fromCharCode(65 + i)}</span><span class="zh">${esc(t)}</span></div>`).join('')}</div>` : ''}
+            ${g.kho ? `<div class="vp-bank"><p class="vp-bt">KHO ĐÁP ÁN CHUNG</p>${veKho(g, loiNhom)}</div>` : ''}
             ${g.cau.map((c, ci) => veCau(N.tu + ci, pi, g, gi, c, ci)).join('')}
             <div class="vp-nav">
               <button class="vp-nb" data-truoc${nay ? '' : ' disabled'}>‹ Bài trước</button>
@@ -5741,6 +5757,7 @@ Registry.pages.get('home').render=(el,...args)=>{const old=originalHomeRender(el
 <script src="pwa.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="notify.js" defer></script>
+<script src="hinh.js" defer></script>
 <script src="mascot.js" defer></script>
 </body>
 </html>

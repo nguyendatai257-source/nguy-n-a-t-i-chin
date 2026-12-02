@@ -20,6 +20,7 @@ const AUDIO_CACHE = `tys-audio-v${AUDIO_VERSION}`;
 const CRITICAL = ['./index.html', './pwa.js', './auth.js', './notify.js'];
 const OPTIONAL = [
   './mascot.js',
+  './hinh.js',
   './characters.json',
   './grammar.json',
   './characters/hamster/sheet.png',
