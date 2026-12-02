@@ -5655,8 +5655,24 @@ function veLamBai(el, d, che) {
     el.querySelector('[data-nop]').onclick = nop;
     const nop2 = el.querySelector('[data-nop2]'); if (nop2) nop2.onclick = nop;
     el.querySelectorAll('[data-dap]').forEach(b => b.onclick = () => { dap[b.dataset.dap] = Number(b.dataset.gt); ve(); });
-    el.querySelectorAll('[data-go]').forEach(i => i.oninput = () => { dap[i.dataset.go] = i.value.trim(); });
+    el.querySelectorAll('[data-go]').forEach(i => i.oninput = () => {
+      dap[i.dataset.go] = i.value.trim();
+      moiDem(i.dataset.go);   // dựng lại cả trang sẽ cướp con trỏ, nên chỉ sửa đúng chỗ cần
+    });
     const sel = el.querySelector('.vp-toc'); if (sel) sel.onchange = () => { toc = Number(sel.value) || 1; };
+    // Cập nhật bộ đếm "đã trả lời" và ô số của một câu, không dựng lại trang
+    function moiDem(id) {
+      const o = el.querySelector('.vp-cnt b'); if (o) o.textContent = soDaLam();
+      const n = nhoms.findIndex(y => y.pi + '.' + y.gi === id.split('.').slice(0, 2).join('.'));
+      if (n < 0) return;
+      const ci = Number(id.split('.')[2]);
+      const cell = el.querySelectorAll('.vp-cell')[nhoms[n].tu - 1 + ci];
+      if (cell) cell.classList.toggle('xong', daLam(id));
+      const ns = nhoms.filter(y => y.pi === nhoms[n].pi);
+      let xong = 0; ns.forEach(y => y.g.cau.forEach((c, j) => { if (daLam(idCau(y.pi, y.gi, j))) xong++; }));
+      const sec = el.querySelectorAll('.vp-sec b')[nhoms[n].pi];
+      if (sec) sec.textContent = `${xong}/${ns[ns.length - 1].den - ns[0].tu + 1}`;
+    }
     function moiNut() {
       el.querySelectorAll('[data-nghe1]').forEach(b => {
         const k = viTri[b.dataset.nghe1];
@@ -5709,7 +5725,8 @@ function veLamBai(el, d, che) {
         const id = idCau(pi, gi, ci);
         const ta = dap[id];
         let ok;
-        if (g.dang === 'dungsai') ok = (ta === 0) === (c.dapAn === true);
+        if (ta === undefined || ta === '') ok = false;   // bỏ trống luôn tính sai
+        else if (g.dang === 'dungsai') ok = (ta === 0) === (c.dapAn === true);
         else if (g.dang === 'sapxep' || g.dang === 'dienChu') {
           // bỏ dấu câu và khoảng trắng rồi mới so, người học hay quên dấu chấm
           const gon = s => String(s || '').replace(/[\s，。？！、,.?!]/g, '');
