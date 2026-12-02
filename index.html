@@ -5505,8 +5505,9 @@ function veChiTietDe(el, d) {
 
 // ---- Trang 4: làm bài ----------------------------------------------------
 // Kho đáp án: nhóm nghe dạng ghép thì bày hình như đề thi thật, còn lại bày chữ
+const coAnh = (g, coLoi) => !!(coLoi && g.dang === 'ghep' && window.TYSHinh);
 function veKho(g, coLoi) {
-  const anh = coLoi && g.dang === 'ghep' && window.TYSHinh;
+  const anh = coAnh(g, coLoi);
   if (!anh) return g.kho.map((t, i) =>
     `<div class="vp-bline"><span class="vp-key">${String.fromCharCode(65 + i)}</span><span class="zh">${esc(t)}</span></div>`).join('');
   return `<div class="vp-imgs">${g.kho.map((t, i) => {
@@ -5569,7 +5570,7 @@ function veLamBai(el, d, che) {
         <input class="vp-in zh" data-go="${id}" value="${esc(chon || '')}" placeholder="Điền từ thích hợp...">`;
     }
     return `<div class="vp-q" data-cau="${id}">
-      <div class="vp-qh"><span class="vp-qn">${n}</span><span class="vp-qk">${esc(g.ten)}</span><span class="vp-qp">${diem} điểm</span></div>
+      <div class="vp-qh"><span class="vp-qn">${n}</span><span class="vp-qk">${esc(g.dang === 'ghep' && g.kho && window.TYSHinh && d.phan[pi].ten === 'Nghe' ? 'Ghép ảnh với audio' : g.ten)}</span><span class="vp-qp">${diem} điểm</span></div>
       ${than}</div>`;
   }
 
@@ -5593,8 +5594,8 @@ function veLamBai(el, d, che) {
               <select class="vp-toc">${[0.75, 0.9, 1, 1.1, 1.25].map(v => `<option value="${v}"${v === toc ? ' selected' : ''}>${v}x</option>`).join('')}</select></span>
           </div>` : ''}
           <section class="vp-grp">
-            <div class="vp-gh"><span class="vp-kind">${esc(g.ten)}</span><span class="vp-gn">${esc(p.ten)} · Nhóm ${nay + 1}/${nhoms.length}</span></div>
-            ${g.huong ? `<p class="vp-huong">${esc(g.huong)}</p>` : ''}
+            <div class="vp-gh"><span class="vp-kind">${esc(coAnh(g, loiNhom) ? 'Ghép ảnh với audio' : g.ten)}</span><span class="vp-gn">${esc(p.ten)} · Nhóm ${nay + 1}/${nhoms.length}</span></div>
+            ${g.huong ? `<p class="vp-huong">${esc(coAnh(g, loiNhom) ? 'Nghe rồi chọn bức ảnh đúng với nội dung vừa nghe.' : g.huong)}</p>` : ''}
             ${g.kho ? `<div class="vp-bank"><p class="vp-bt">KHO ĐÁP ÁN CHUNG</p>${veKho(g, loiNhom)}</div>` : ''}
             ${g.cau.map((c, ci) => veCau(N.tu + ci, pi, g, gi, c, ci)).join('')}
             <div class="vp-nav">
