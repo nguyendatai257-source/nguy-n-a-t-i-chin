@@ -5143,7 +5143,7 @@ function veBaiHoc(el, l) {
     <nav class="gr-muc">${muc.map(([id, ten]) => `<a href="#" data-muc="${id}">${esc(ten)}</a>`).join('')}</nav>
 
     ${l.mau ? `<section class="card" id="gr-mau"><h3><span class="bieu">💬</span>Câu mẫu</h3>${vd(l.mau)}</section>` : ''}
-    ${(l.giaiThich || []).length ? `<section class="card" id="gr-gt"><h3><span class="bieu">🧑‍🏫</span>Giải thích</h3>${l.giaiThich.map(p => laCanhBao(p)
+    ${(l.giaiThich || []).length ? `<section class="card" id="gr-gt"><h3><span class="bieu">💡</span>Giải thích</h3>${l.giaiThich.map(p => laCanhBao(p)
       ? `<div class="gr-nhac canh"><span class="bieu">⚠️</span><p>${esc(p)}</p></div>`
       : `<p>${esc(p)}</p>`).join('')}</section>` : ''}
     ${(l.cauTruc || []).length ? `<section class="card" id="gr-ct"><h3><span class="bieu">🧩</span>Cấu trúc (${l.cauTruc.length})</h3>${l.cauTruc.map((c, i) => `
