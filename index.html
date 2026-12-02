@@ -695,13 +695,52 @@ body.cr7-world{background:var(--bg);color:var(--text);font-family:"Segoe UI",Ari
 @media(max-width:600px){.cr7-page-banner-home h1{max-width:calc(100% - 88px);font-size:27px}.cr7-page-banner-home p{max-width:calc(100% - 88px)}}
 
 
-/* Ngữ pháp */
-.grammar-card{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;cursor:pointer;border:none;font:inherit;color:inherit}
-.grammar-card:hover{transform:translateY(-2px)}
-.grammar-han{font-size:30px;font-weight:700;line-height:1.1}
-.grammar-ct{border-left:3px solid var(--accent,#c0392b);padding:4px 0 4px 12px;margin:12px 0}
-.grammar-so{display:inline-block;min-width:22px;height:22px;border-radius:50%;background:var(--accent,#c0392b);color:#fff;font-size:12px;text-align:center;line-height:22px;margin-right:6px}
-.grammar-vd{display:flex;flex-direction:column;gap:2px;margin:8px 0 0}
+/* ===== Ngữ pháp ===== */
+.gr-loc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.gr-tab{border:none;border-radius:999px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--card,#fff);color:var(--muted,#6b5a48);box-shadow:inset 0 0 0 1px rgba(128,110,90,.25)}
+.gr-tab.on{color:#fff;box-shadow:none}
+.gr-tim{flex:1;min-width:180px}
+
+/* Thẻ bài: khối màu + chữ Hán lớn ở trên, phần chữ ở dưới */
+.gr-the{display:flex;flex-direction:column;padding:0;overflow:hidden;border:none;text-align:left;cursor:pointer;font:inherit;color:inherit;background:var(--card,#fff);border-radius:16px;box-shadow:0 1px 2px rgba(60,48,36,.10);transition:transform .12s,box-shadow .12s}
+.gr-the:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(60,48,36,.16)}
+.gr-dau{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;padding:20px 16px}
+.gr-han{font-size:clamp(34px,6vw,46px);font-weight:700;line-height:1.08;color:#fff;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.22)}
+.gr-nhan{align-self:center;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.gr-than{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.gr-ten{font-weight:700;line-height:1.35}
+.gr-so{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted,#7a6a58)}
+.gr-xong{position:absolute;top:10px;right:12px;font-size:15px;color:#fff}
+.gr-the.xong .gr-dau{filter:saturate(.55)}
+
+/* Trang bài học */
+.gr-hero{border-radius:18px;padding:30px 20px;text-align:center;margin:14px 0 18px}
+.gr-hero .gr-han{font-size:clamp(40px,8vw,60px)}
+.gr-hero p{color:rgba(255,255,255,.85);margin:8px 0 0}
+.gr-muc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.gr-muc a{font-size:13px;text-decoration:none;padding:6px 13px;border-radius:999px;background:var(--card,#fff);color:var(--muted,#6b5a48);box-shadow:inset 0 0 0 1px rgba(128,110,90,.22)}
+.gr-ct{display:grid;grid-template-columns:30px 1fr;gap:10px 12px;align-items:start;padding:14px 0;border-top:1px solid rgba(128,110,90,.18)}
+.gr-ct:first-of-type{border-top:none}
+.gr-stt{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
+.gr-mau{font-size:19px;font-weight:700;letter-spacing:.02em}
+.gr-ghi{color:var(--muted,#7a6a58);font-size:14px;margin:4px 0 0}
+.gr-vd{border-left:3px solid;padding:6px 0 6px 12px;margin:12px 0 0;display:flex;flex-direction:column;gap:3px}
+.gr-vd b{font-size:19px;line-height:1.4}
+.gr-vd .am{font-size:13px;color:var(--muted,#7a6a58)}
+.gr-lt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:13px 0;border-top:1px solid rgba(128,110,90,.18)}
+.gr-lt:first-of-type{border-top:none}
+.gr-lt .cau{flex:1;min-width:210px}
+.gr-lt .cau b{font-size:19px}
+.gr-lt .cau span{display:block;font-size:13px;color:var(--muted,#7a6a58)}
+.gr-lt input{width:120px}
+.gr-kq{font-weight:700;min-width:56px}
+.gr-faq{border-top:1px solid rgba(128,110,90,.18);padding:12px 0}
+.gr-faq:first-of-type{border-top:none}
+.gr-faq summary{cursor:pointer;font-weight:600;list-style:none}
+.gr-faq summary::-webkit-details-marker{display:none}
+.gr-faq summary::before{content:'+ ';color:var(--muted,#7a6a58)}
+.gr-faq[open] summary::before{content:'– '}
+.gr-faq p{margin:8px 0 0;color:var(--muted,#6b5a48)}
 </style>
 <style>
 .coach-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 24px;flex-wrap:wrap}.coach-head h2{font-size:clamp(24px,3.2vw,38px);margin:8px 0}.coach-kicker{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.13em}.coach-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.coach-metrics .card{display:flex;flex-direction:column;gap:8px;margin:0}.coach-number{display:block;font-size:clamp(21px,2.2vw,30px);line-height:1.5}.coach-number small{font-size:16px;color:var(--muted)}.coach-message{display:flex;gap:16px;align-items:center;border:1px solid var(--border);border-left:5px solid var(--brand);padding:20px;border-radius:18px;margin:20px 0;background:var(--surface)}.coach-message>span{font-size:32px}.coach-message>div{flex:1}.coach-message p{margin:7px 0}.coach-hall{border:1px solid #a58a52;padding:28px;border-radius:24px;background:linear-gradient(120deg,#162d24,#2b3022);color:#f8edcf}.coach-hall .coach-kicker{color:#e1c784}.coach-hall .muted{color:#c7c8b4}.coach-grand{display:flex;gap:24px;align-items:center;padding:24px 0;border-bottom:1px solid #6a6341;margin-bottom:24px}.coach-grand-icon{font-size:84px}.coach-grand h3{color:#e9cc84}.coach-trophies{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}.coach-trophies article{display:flex;flex-direction:column;gap:8px;text-align:center;align-items:center;padding:18px;background:#ffffff09;border:1px solid #ffffff18;border-radius:16px}.coach-trophies article>span{font-size:44px}.coach-schedule{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:16px 0}.coach-schedule>span{display:flex;flex-direction:column;padding:12px 8px;border:1px solid var(--border);border-radius:12px;text-align:center;gap:6px}.coach-schedule small{color:var(--muted)}.coach-schedule b{white-space:nowrap}.coach-stats{margin-bottom:40px}.coach-studybar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;margin:12px 0}.lv-6{color:#f2cd69;background:#473c22}.coach-metrics .input{width:auto;display:inline-block}.coach-hall h2{margin:10px 0}.coach-hall p{line-height:1.7}@media(max-width:760px){.coach-metrics{grid-template-columns:1fr}.coach-message{flex-wrap:wrap}.coach-schedule{grid-template-columns:repeat(4,minmax(0,1fr))}.coach-grand{gap:12px}.coach-grand-icon{font-size:56px}.coach-hall{padding:18px}.coach-head .btn{width:100%}.coach-hall .setting{flex-wrap:wrap}}
@@ -5016,69 +5055,108 @@ registerPage({
     if (one) return veBaiHoc(el, one);
 
     const cap = Number(params.hsk) || 1;
-    const cua = all.filter(l => l.hsk === cap);
+    const tim = (params.tim || '').trim().toLowerCase();
+    const cua = all.filter(l => l.hsk === cap && (!tim ||
+      (l.han + l.pinyin + l.title + l.desc).toLowerCase().includes(tim)));
+
     el.innerHTML = cr7PageBanner('trophy', 'Ngữ pháp', 'Mỗi bài một điểm ngữ pháp: câu mẫu, giải thích, cấu trúc và câu luyện.') + `
-      <div class="row gap wrap" style="margin:18px 0">${[1,2,3,4,5,6].map(n =>
-        `<button class="btn${n === cap ? ' primary' : ''}" data-hsk="${n}">HSK ${n}</button>`).join('')}</div>
+      <div class="gr-loc">
+        ${[1,2,3,4,5,6].map(n => `<button class="gr-tab${n === cap ? ' on' : ''}"${n === cap ? ` style="background:${mauCap(n)}"` : ''} data-hsk="${n}">HSK ${n}</button>`).join('')}
+        <input class="input gr-tim" placeholder="Tìm trong HSK ${cap}…" value="${esc(params.tim || '')}">
+      </div>
       ${cua.length ? `<div class="grid-cards">${cua.map(l => `
-        <button class="card grammar-card" data-lesson="${esc(l.id)}">
-          <div class="grammar-han zh">${esc(l.han)}</div>
-          <span class="muted small">HSK ${l.hsk} · ${esc(l.bai)}${Grammar.isDone(l.id) ? ' · đã học' : ''}</span>
-          <b>${esc(l.title)}</b>
-          <span class="muted small">${(l.cauTruc || []).length} cấu trúc · ${(l.luyenTap || []).length} câu luyện</span>
+        <button class="gr-the${Grammar.isDone(l.id) ? ' xong' : ''}" data-lesson="${esc(l.id)}">
+          <div class="gr-dau" style="background:${mauCap(l.hsk)}">
+            ${Grammar.isDone(l.id) ? '<span class="gr-xong">✓</span>' : ''}
+            <span class="gr-han zh">${esc(l.han)}</span>
+            <span class="gr-nhan">HSK ${l.hsk} · ${esc(l.bai)}</span>
+          </div>
+          <div class="gr-than">
+            <span class="gr-ten">${esc(l.title)}</span>
+            <span class="gr-so"><span>${(l.cauTruc || []).length} cấu trúc · ${(l.luyenTap || []).length} câu luyện</span><span aria-hidden="true">→</span></span>
+          </div>
         </button>`).join('')}</div>`
-        : `<section class="card"><p class="muted">HSK ${cap} chưa có bài nào. Thêm vào <b>grammar.json</b> là nó hiện ra đây.</p></section>`}`;
+        : `<section class="card"><p class="muted">${tim ? 'Không có bài nào khớp “' + esc(tim) + '”.' : `HSK ${cap} chưa có bài nào. Thêm vào <b>grammar.json</b> là nó hiện ra đây.`}</p></section>`}`;
 
     el.querySelectorAll('[data-hsk]').forEach(b => b.onclick = () => Router.go('grammar', { hsk: b.dataset.hsk }));
     el.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => Router.go('grammar', { lesson: b.dataset.lesson }));
+    const o = el.querySelector('.gr-tim');
+    // Lọc tại chỗ cho khỏi dựng lại cả trang mỗi lần gõ một chữ
+    o.oninput = () => {
+      const q = o.value.trim().toLowerCase();
+      el.querySelectorAll('[data-lesson]').forEach(b => {
+        const l = all.find(x => x.id === b.dataset.lesson);
+        b.style.display = !q || (l.han + l.pinyin + l.title + l.desc).toLowerCase().includes(q) ? '' : 'none';
+      });
+    };
   },
 });
 
+const MAU_CAP = ['#2f9e5e', '#2f7fb8', '#8a5cc4', '#c2762a', '#c0392b', '#3b5068'];
+const mauCap = n => MAU_CAP[(Number(n) || 1) - 1] || MAU_CAP[0];
+
 function veBaiHoc(el, l) {
-  const cau = (c) => `<div class="grammar-vd"><b class="zh">${esc(c.han)}</b><span class="muted small">${esc(c.pinyin || '')}</span><span>${esc(c.vi || '')}</span></div>`;
+  const mau = mauCap(l.hsk);
+  const vd = c => `<div class="gr-vd" style="border-color:${mau}"><b class="zh">${esc(c.han)}</b><span class="am">${esc(c.pinyin || '')}</span><span>${esc(c.vi || '')}</span></div>`;
+  const muc = [
+    l.mau && ['mau', 'Câu mẫu'],
+    (l.giaiThich || []).length && ['gt', 'Giải thích'],
+    (l.cauTruc || []).length && ['ct', `Cấu trúc (${l.cauTruc.length})`],
+    (l.luyenTap || []).length && ['lt', 'Luyện tập'],
+    (l.faq || []).length && ['faq', 'Câu hỏi thường gặp'],
+  ].filter(Boolean);
+
   el.innerHTML = `
     <button class="btn sm" data-back>← Ngữ pháp HSK ${l.hsk}</button>
-    <section class="card" style="margin-top:14px;text-align:center">
-      <div class="grammar-han zh" style="font-size:40px">${esc(l.han)}</div>
-      <p class="muted">${esc(l.pinyin || '')}</p>
-      <h3>${esc(l.bai)}: ${esc(l.title)}</h3>
-      <p class="muted small">${esc(l.desc || '')}</p>
+    <section class="gr-hero" style="background:${mau}">
+      <div class="gr-han zh">${esc(l.han)}</div>
+      <p>${esc(l.pinyin || '')}</p>
     </section>
-    ${l.mau ? `<section class="card"><h3>Câu mẫu</h3>${cau(l.mau)}</section>` : ''}
-    ${(l.giaiThich || []).length ? `<section class="card"><h3>Giải thích</h3>${l.giaiThich.map(p => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
-    ${(l.cauTruc || []).length ? `<section class="card"><h3>Cấu trúc (${l.cauTruc.length})</h3>${l.cauTruc.map((c, i) => `
-      <div class="grammar-ct">
-        <span class="grammar-so">${i + 1}</span>
-        <b class="zh">${esc(c.pattern)}</b>
-        <p class="muted small">${esc(c.note || '')}</p>
-        ${(c.vd || []).map(cau).join('')}
+    <h2 style="margin:0 0 6px">${esc(l.bai)}: ${esc(l.title)}</h2>
+    <p class="muted" style="margin:0 0 16px">${esc(l.desc || '')}</p>
+    <nav class="gr-muc">${muc.map(([id, ten]) => `<a href="#" data-muc="${id}">${esc(ten)}</a>`).join('')}</nav>
+
+    ${l.mau ? `<section class="card" id="gr-mau"><h3>Câu mẫu</h3>${vd(l.mau)}</section>` : ''}
+    ${(l.giaiThich || []).length ? `<section class="card" id="gr-gt"><h3>Giải thích</h3>${l.giaiThich.map(p => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
+    ${(l.cauTruc || []).length ? `<section class="card" id="gr-ct"><h3>Cấu trúc (${l.cauTruc.length})</h3>${l.cauTruc.map((c, i) => `
+      <div class="gr-ct">
+        <span class="gr-stt" style="background:${mau}">${i + 1}</span>
+        <div>
+          <div class="gr-mau zh">${esc(c.pattern)}</div>
+          ${c.note ? `<p class="gr-ghi">${esc(c.note)}</p>` : ''}
+          ${(c.vd || []).map(vd).join('')}
+        </div>
       </div>`).join('')}</section>` : ''}
-    ${(l.luyenTap || []).length ? `<section class="card"><h3>Luyện tập</h3>
+    ${(l.luyenTap || []).length ? `<section class="card" id="gr-lt"><h3>Luyện tập</h3>
       ${l.luyenTap.map((q, i) => `
-        <div class="setting" data-q="${i}">
-          <div class="t"><b class="zh">${esc(q.han)}</b><span>${esc(q.vi || '')}</span></div>
-          <div class="row gap"><input class="input" style="width:110px" placeholder="điền">
-          <span class="small" data-kq></span></div>
+        <div class="gr-lt" data-q="${i}">
+          <div class="cau"><b class="zh">${esc(q.han)}</b><span>${esc(q.vi || '')}</span></div>
+          <input class="input" placeholder="điền">
+          <span class="gr-kq" data-kq></span>
         </div>`).join('')}
-      <button class="btn primary" data-check>Kiểm tra</button>
-      <span class="small" data-diem style="margin-left:10px"></span>
+      <div class="row gap" style="margin-top:14px"><button class="btn primary" data-check>Kiểm tra</button><b data-diem></b></div>
     </section>` : ''}
-    ${(l.faq || []).length ? `<section class="card"><h3>Câu hỏi thường gặp</h3>${l.faq.map(f => `
-      <div class="setting"><div class="t"><b>${esc(f.hoi)}</b><span>${esc(f.dap)}</span></div></div>`).join('')}</section>` : ''}`;
+    ${(l.faq || []).length ? `<section class="card" id="gr-faq"><h3>Câu hỏi thường gặp</h3>${l.faq.map(f => `
+      <details class="gr-faq"><summary>${esc(f.hoi)}</summary><p>${esc(f.dap)}</p></details>`).join('')}</section>` : ''}`;
 
   el.querySelector('[data-back]').onclick = () => Router.go('grammar', { hsk: l.hsk });
+  el.querySelectorAll('[data-muc]').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    el.querySelector('#gr-' + a.dataset.muc)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   const btn = el.querySelector('[data-check]');
   if (btn) btn.onclick = () => {
     let dung = 0;
     el.querySelectorAll('[data-q]').forEach(row => {
       const q = l.luyenTap[Number(row.dataset.q)];
-      // So sánh sau khi bỏ khoảng trắng; đáp án có thể nhiều cách viết, ngăn bằng "/"
+      // Đáp án có thể viết nhiều cách, ngăn bằng "/"
       const nhap = row.querySelector('input').value.trim();
       const ok = String(q.dapAn).split('/').some(a => a.trim() === nhap);
       if (ok) dung++;
-      row.querySelector('[data-kq]').textContent = ok ? '✓' : '✗ ' + q.dapAn;
-      row.querySelector('[data-kq]').style.color = ok ? 'var(--ok, #2f7d4f)' : '#b3261e';
+      const o = row.querySelector('[data-kq]');
+      o.textContent = ok ? '✓' : '✗ ' + q.dapAn;
+      o.style.color = ok ? '#2f7d4f' : '#b3261e';
     });
     el.querySelector('[data-diem]').textContent = `${dung}/${l.luyenTap.length}`;
     if (dung === l.luyenTap.length) { Grammar.mark(l.id); toast('Xong bài ' + l.title, 'success'); }
