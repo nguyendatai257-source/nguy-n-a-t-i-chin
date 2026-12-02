@@ -741,26 +741,129 @@ body.cr7-world{background:var(--bg);color:var(--text);font-family:"Segoe UI",Ari
 .gr-faq summary::before{content:'+ ';color:var(--muted)}
 .gr-faq[open] summary::before{content:'– '}
 .gr-faq p{margin:8px 0 0;color:var(--muted)}
-/* ===== Luyện đề ===== */
-.gr-bang{width:100%;border-collapse:collapse;font-size:14px}
-.gr-bang th,.gr-bang td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
-.gr-bang th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.ex-dau{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;margin-bottom:12px;background:var(--bg)}
-.ex-gio{margin-left:auto;font-size:19px;font-variant-numeric:tabular-nums}
-.ex-kho{margin:10px 0 14px;padding:11px 13px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border)}
-.ex-hang{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.ex-cot{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.ex-cau{display:grid;grid-template-columns:30px 1fr;gap:10px 12px;padding:14px 0;border-top:1px solid var(--border)}
-.ex-stt{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
-.ex-de{font-size:19px;margin:8px 0 0}
-.ex-doan{font-size:17px;line-height:1.7;margin:0;padding:10px 12px;border-radius:10px;background:var(--bg)}
-.ex-trong{display:inline-block;min-width:54px;border-bottom:2px solid var(--muted)}
-.ex-chon{text-align:left;font:inherit;color:var(--text);cursor:pointer;padding:9px 13px;border-radius:10px;background:var(--surface);border:2px solid var(--border)}
-.ex-o{font:inherit;color:var(--text);cursor:pointer;padding:7px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--border)}
-.ex-tu{padding:6px 11px;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);font-size:17px}
-.ex-nghe{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ex-phat{width:38px;height:38px;border:none;border-radius:50%;color:#fff;font-size:14px;cursor:pointer}
-.ex-phat:disabled{opacity:.4;cursor:default}
+/* ===== Luyện đề — giao diện dựng theo vocapy ===== */
+.vp{--l:#e5e5e5;--t:#1a202c;--m:#6b6b6b;--o:#ff9600;--od:#a86200;--os:#fff0d6;--g:#58cc02;--gd:#46a302;--r:#ff4b4b;--rd:#ea2b2b;--b:#1cb0f6;--bd:#1899d6;
+  background:#f7fafc;color:var(--t);border-radius:16px;padding:16px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","LXGW WenKai TC",sans-serif}
+.vp *{box-sizing:border-box}
+.vp h2{font-size:28px;font-weight:800;margin:0 0 14px}
+.vp-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.vp-pill{font:800 14px/1 inherit;color:var(--m);background:#fff;border:2px solid var(--l);border-radius:999px;padding:9px 16px;cursor:pointer}
+.vp-pill.on{background:var(--o);border-color:var(--o);color:#fff}
+.vp-levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.vp-lv{text-align:left;padding:0;overflow:hidden;background:#fff;border:2px solid var(--l);border-radius:18px;box-shadow:0 4px 0 0 var(--l);cursor:pointer;font:inherit;color:inherit;display:block;width:100%}
+.vp-lv[disabled]{opacity:.5;cursor:default}
+.vp-ban{position:relative;height:148px;padding:22px 18px;display:flex;align-items:center;justify-content:center}
+.vp-word{display:flex;align-items:baseline;gap:12px;font-size:56px;font-weight:600;color:#fff;letter-spacing:-.01em;text-shadow:0 3px 0 rgba(0,0,0,.14);line-height:1}
+.vp-bb{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800}
+.vp-lvb{padding:14px}
+.vp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vp-stat{background:#f7f7f7;border-radius:10px;padding:8px 4px;text-align:center}
+.vp-sv{display:block;font-size:16px;font-weight:800;color:#3c3c3c}
+.vp-sl{display:block;font-size:11px;color:var(--m)}
+.vp-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.vp-chip{background:#e6f7ff;color:#0e7bb5;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.vp-des{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:16px}
+.vp-de{text-align:left;padding:0;overflow:hidden;background:#fff;border:2px solid var(--l);border-radius:14px;box-shadow:0 3px 0 0 var(--l);cursor:pointer;font:inherit;color:inherit;display:block;width:100%}
+.vp-cov{position:relative;height:105px;display:grid;place-items:center}
+.vp-cw{display:flex;align-items:center;gap:9px;font-size:30px;font-weight:800;color:#fff;letter-spacing:.02em;text-shadow:0 2px 6px rgba(0,0,0,.16);line-height:1}
+.vp-cn{width:42px;height:42px;border-radius:999px;background:#fff;display:grid;place-items:center}
+.vp-cb{position:absolute;top:8px;right:8px;background:rgba(15,23,42,.55);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px}
+.vp-deb{padding:10px 13px 13px;display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.vp-st{background:#f0f0f0;color:var(--m);font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px}
+.vp-st.dat{background:#e5f7d8;color:#3f8c0a}
+.vp-st.chua{background:#ffe3e3;color:#c0392b}
+.vp-det{font-size:18px;font-weight:800}
+.vp-card{background:#fff;border:2px solid var(--l);border-radius:16px;box-shadow:0 3px 0 0 var(--l);padding:14px 16px;margin-bottom:14px}
+.vp-card h3{margin:0 0 12px;font-size:19px;font-weight:800}
+.vp-ttl{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:22px;font-weight:800}
+.vp-free{background:#e5f7d8;color:#3f8c0a;font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px}
+.vp-g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.vp-box{background:#fffaf2;border:2px solid var(--l);border-radius:12px;padding:10px 6px;text-align:center}
+.vp-bv{display:block;font-size:18px;font-weight:800;color:var(--o)}
+.vp-bl{display:block;font-size:11px;font-weight:600;color:var(--m);margin-top:2px}
+.vp-mode-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.vp-seg{display:inline-flex;gap:4px;background:#f2f2f2;border-radius:999px;padding:4px}
+.vp-sg{border:0;background:transparent;color:var(--m);font:800 15px/1 inherit;border-radius:999px;padding:9px 18px;cursor:pointer}
+.vp-sg.on{background:#fff;color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vp-go{border:0;background:var(--g);box-shadow:0 4px 0 0 var(--gd);color:#fff;font:700 18px/1 inherit;border-radius:24px;padding:16px 28px;cursor:pointer}
+.vp-tb{width:100%;border-collapse:collapse;font-size:14px}
+.vp-tb th{text-align:left;padding:8px 10px;color:var(--m);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-bottom:2px solid var(--l)}
+.vp-tb td{padding:11px 10px;border-bottom:1px solid #f0f0f0;color:var(--m)}
+.vp-tb td:first-child{color:var(--t)}
+.vp-dot{width:9px;height:9px;border-radius:999px;display:inline-block;margin-right:8px}
+.vp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.vp-exit{background:#fff;border:2px solid var(--l);color:var(--m);font:800 13px/1 inherit;border-radius:999px;padding:9px 14px;cursor:pointer}
+.vp-tab{background:transparent;border:2px solid var(--l);color:var(--m);font:800 14px/1 inherit;border-radius:999px;padding:8px 16px;cursor:pointer}
+.vp-tab.on{background:var(--o);border-color:var(--o);color:#fff}
+.vp-mode{margin-left:auto;background:#ffe0b2;color:var(--od);font-size:11px;font-weight:800;border-radius:999px;padding:6px 12px}
+.vp-lay{display:grid;grid-template-columns:1fr 290px;gap:16px;align-items:start}
+.vp-play{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--b);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.vp-pb{width:48px;height:48px;border-radius:999px;border:0;background:var(--b);color:#fff;font-size:17px;cursor:pointer;flex:none}
+.vp-pb:disabled{opacity:.4;cursor:default}
+.vp-ph{font-size:17px;font-weight:800;margin:0}
+.vp-pm{margin-left:auto;font-size:13px;font-weight:700;color:var(--bd);display:flex;align-items:center;gap:8px}
+.vp-toc{border:2px solid var(--l);border-radius:999px;padding:4px 8px;font:inherit;font-size:12px;color:var(--m);background:#fff}
+.vp-grp{background:#fff;border:2px solid var(--l);border-radius:16px;box-shadow:0 3px 0 0 var(--l);padding:14px}
+.vp-gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.vp-kind{background:var(--os);color:var(--od);font-size:13px;font-weight:800;border-radius:999px;padding:5px 12px}
+.vp-gn{margin-left:auto;font-size:13px;font-weight:700;color:var(--m)}
+.vp-huong{font-size:13px;color:var(--m);margin:0 0 12px}
+.vp-bank{border:1px solid var(--l);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.vp-bt{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--m);margin:0 0 10px}
+.vp-bline{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:16px}
+.vp-key{width:22px;height:22px;flex:none;border-radius:999px;background:var(--o);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.vp-q{border:1px solid var(--l);border-radius:14px;padding:13px 14px;margin-bottom:12px}
+.vp-qh{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.vp-qn{width:24px;height:24px;flex:none;border-radius:999px;background:var(--o);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.vp-qk{font-size:13px;color:var(--m)}
+.vp-qp{margin-left:auto;font-size:12px;font-weight:800;color:var(--o)}
+.vp-de2{font-size:18px;line-height:1.8;margin:0 0 12px}
+.vp-pass{border:1px solid var(--l);border-radius:12px;padding:13px 15px;font-size:17px;line-height:1.9;margin:0 0 12px}
+.vp-blank{display:inline-block;min-width:42px;border-bottom:2px solid var(--m);margin:0 4px}
+.vp-letters{display:flex;gap:10px;flex-wrap:wrap}
+.vp-lt{width:52px;height:52px;border-radius:14px;background:#fff;border:2px solid var(--l);box-shadow:0 3px 0 0 var(--l);font:800 18px/1 inherit;color:var(--t);cursor:pointer}
+.vp-lt.on{border-color:var(--o);background:var(--os);color:var(--od);box-shadow:0 3px 0 0 var(--o)}
+.vp-rows{display:flex;flex-direction:column;gap:9px}
+.vp-row{display:flex;align-items:center;gap:11px;text-align:left;background:#fff;border:2px solid var(--l);border-radius:12px;padding:11px 13px;font:inherit;font-size:16px;color:var(--t);cursor:pointer;width:100%}
+.vp-row.on{border-color:var(--o);background:var(--os)}
+.vp-rk{width:24px;height:24px;flex:none;border-radius:999px;background:#f0f0f0;color:var(--m);font-size:12px;font-weight:800;display:grid;place-items:center}
+.vp-row.on .vp-rk{background:var(--o);color:#fff}
+.vp-tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vp-tfb{background:#fff;border:2px solid var(--l);box-shadow:0 3px 0 0 var(--l);border-radius:14px;padding:12px;cursor:pointer;font:inherit;color:var(--t);text-align:center}
+.vp-tfb b{display:block;font-size:19px;font-weight:800;letter-spacing:.04em}
+.vp-tfb span{font-size:12px;color:var(--m)}
+.vp-tfb.on{border-color:var(--o);background:var(--os);box-shadow:0 3px 0 0 var(--o)}
+.vp-words{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+.vp-w{background:#fff;border:2px solid var(--l);border-radius:12px;padding:8px 13px;font-size:17px}
+.vp-in{width:100%;background:#fff;border:2px solid var(--l);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;color:var(--t)}
+.vp-in:focus{outline:0;border-color:var(--b)}
+.vp-nav{display:flex;align-items:center;gap:10px;margin-top:4px}
+.vp-nb{background:#fff;border:2px solid var(--l);color:var(--m);font:800 14px/1 inherit;border-radius:999px;padding:11px 16px;cursor:pointer}
+.vp-nb[disabled]{opacity:.45;cursor:default}
+.vp-nc{margin:0 auto;font-size:13px;font-weight:700;color:var(--m)}
+.vp-next{background:var(--g);box-shadow:0 3px 0 0 var(--gd);border:0;color:#fff;font:800 14px/1 inherit;border-radius:999px;padding:12px 18px;cursor:pointer}
+.vp-side{position:sticky;top:12px;background:#fff;border:2px solid var(--l);border-radius:16px;box-shadow:0 3px 0 0 var(--l);padding:14px}
+.vp-clock{border:2px solid var(--l);border-radius:14px;padding:12px;text-align:center;margin-bottom:12px}
+.vp-cl{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--m)}
+.vp-cv{font-size:28px;font-weight:800;color:var(--o);font-variant-numeric:tabular-nums}
+.vp-nop{width:100%;background:var(--r);box-shadow:0 4px 0 0 var(--rd);border:0;color:#fff;font:700 16px/1 inherit;border-radius:24px;padding:15px;cursor:pointer}
+.vp-cnt{display:flex;justify-content:space-between;font-size:13px;color:var(--m);margin:14px 0 4px}
+.vp-sec{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--m);letter-spacing:.04em;margin:16px 0 8px}
+.vp-sec b{color:var(--o)}
+.vp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.vp-cell{aspect-ratio:1;border-radius:8px;background:#fff;border:2px solid var(--l);color:var(--m);font:800 12px/1 inherit;cursor:pointer;padding:0}
+.vp-cell.xong{background:var(--os);border-color:var(--o);color:var(--od)}
+.vp-cell.nay{border:3px solid var(--b);color:var(--bd)}
+.vp-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--m);margin-top:14px;align-items:center}
+.vp-leg i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-2px;border:2px solid var(--l)}
+.vp-res{border-radius:18px;padding:26px;text-align:center;color:#fff;margin-bottom:14px}
+.vp-rv{font-size:52px;font-weight:800;line-height:1}
+.vp-rv span{font-size:24px}
+.vp-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #f0f0f0;font-size:15px}
+.vp-line:last-child{border-bottom:0}
+.vp-line small{display:block;font-size:12px;color:var(--m);font-weight:400}
+@media(max-width:860px){.vp-lay{grid-template-columns:1fr}.vp-side{position:static}.vp-word{font-size:44px}}
 /* Tô sáng chữ ngữ pháp trong câu ví dụ, kiểu bút dạ quang gạch trên bảng */
 .gr-to{background:linear-gradient(transparent 80%,var(--gr-mau) 80%,var(--gr-mau) 96%,transparent 96%);padding:0 1px;font-weight:700}
 .gr-vd b,.gr-mau{color:var(--text)}
@@ -5246,194 +5349,290 @@ const soCau = phan => phan.nhom.reduce((n, g) => n + g.cau.length, 0);
 const tongCau = d => d.phan.reduce((n, p) => n + soCau(p), 0);
 const phutRa = p => `${Math.floor(p)}′`;
 
+// Dải màu từng cấp, lấy đúng theo trang luyện đề của vocapy
+const CAP_GRAD = {
+  1: ['#58cc02', '#89e219', '#46a302'],
+  2: ['#1cb0f6', '#5ecdff', '#0e7bb5'],
+  3: ['#ce82ff', '#e3b3ff', '#a568cc'],
+  4: ['#ff9600', '#ffc800', '#a86200'],
+  5: ['#ff4b4b', '#ff8080', '#c0392b'],
+  6: ['#2b70c9', '#4f9bf0', '#1f538f'],
+};
+// Cấu trúc chuẩn từng cấp, dùng cho cấp chưa có đề nào trong kho
+const CAP_CHUAN = {
+  1: { cau: 40, phut: 35, dat: '120/200', phan: ['Nghe · 20 câu', 'Đọc · 20 câu'] },
+  2: { cau: 60, phut: 50, dat: '120/200', phan: ['Nghe · 35 câu', 'Đọc · 25 câu'] },
+  3: { cau: 80, phut: 85, dat: '180/300', phan: ['Nghe · 40 câu', 'Đọc · 30 câu', 'Viết · 10 câu'] },
+  4: { cau: 100, phut: 100, dat: '180/300', phan: ['Nghe · 45 câu', 'Đọc · 40 câu', 'Viết · 15 câu'] },
+  5: { cau: 100, phut: 125, dat: '180/300', phan: ['Nghe · 45 câu', 'Đọc · 45 câu', 'Viết · 10 câu'] },
+  6: { cau: 101, phut: 135, dat: '180/300', phan: ['Nghe · 50 câu', 'Đọc · 50 câu', 'Viết · 1 câu'] },
+};
+
 registerPage({
   id: 'exam', title: 'Luyện đề', icon: '📝', order: 3.5,
   async render(el, params = {}) {
     const all = await Exam.load();
     if (!all.length) {
-      el.innerHTML = '<section class="card"><h3>Luyện đề</h3><p class="muted">Chưa tải được dethi.json.</p></section>';
+      el.innerHTML = '<div class="vp"><section class="vp-card"><h3>Luyện đề</h3><p class="vp-huong">Chưa tải được dethi.json.</p></section></div>';
       return;
     }
     const d = params.de && all.find(x => x.id === params.de);
     if (d && params.lam) return veLamBai(el, d, params.lam);
     if (d) return veChiTietDe(el, d);
-
-    const cap = Number(params.hsk) || 3;
-    const cua = all.filter(x => x.hsk === cap);
-    el.innerHTML = cr7PageBanner('trophy', 'Luyện đề', 'Đề thi thử theo đúng cấu trúc HSK: Nghe, Đọc, Viết, chấm trên thang 300.') + `
-      <div class="gr-loc">${[1,2,3,4,5,6].map(n =>
-        `<button class="gr-tab${n === cap ? ' on' : ''}"${n === cap ? ` style="background:${mauCap(n)}"` : ''} data-hsk="${n}">HSK ${n}</button>`).join('')}</div>
-      ${cua.length ? `<div class="grid-cards">${cua.map(x => {
-        const r = Exam.kq()[x.id];
-        return `<button class="gr-the" data-de="${esc(x.id)}">
-          <div class="gr-dau" style="background:${mauCap(x.hsk)};min-height:118px">
-            <span class="gr-han zh" style="font-size:30px">${esc(x.ten)}</span>
-            <span class="gr-nhan">HSK ${x.hsk} · ${tongCau(x)} câu · ${phutRa(x.phut)}</span>
-          </div>
-          <div class="gr-than">
-            <span class="gr-ten">${r ? `${r.tong}/300 — ${r.tong >= 180 ? 'Đạt' : 'Chưa đạt'}` : 'Chưa làm bài'}</span>
-            <span class="gr-so"><span>${x.phan.map(p => `${p.ten} ${soCau(p)}`).join(' · ')}</span><span aria-hidden="true">→</span></span>
-          </div>
-        </button>`;
-      }).join('')}</div>`
-      : `<section class="card"><p class="muted">HSK ${cap} chưa có đề nào. Thêm vào <b>dethi.json</b> là nó hiện ra đây.</p></section>`}`;
-
-    el.querySelectorAll('[data-hsk]').forEach(b => b.onclick = () => Router.go('exam', { hsk: b.dataset.hsk }));
-    el.querySelectorAll('[data-de]').forEach(b => b.onclick = () => Router.go('exam', { de: b.dataset.de }));
+    if (params.hsk) return veDanhSachDe(el, all, Number(params.hsk));
+    return veCapDo(el, all);
   },
 });
 
+// ---- Trang 1: chọn cấp độ ----------------------------------------------
+function veCapDo(el, all) {
+  el.innerHTML = `<div class="vp">
+    <div class="vp-pills"><button class="vp-pill on">CN Tiếng Trung HSK</button></div>
+    <div class="vp-levels">${[1, 2, 3, 4, 5, 6].map(n => {
+      const cua = all.filter(x => x.hsk === n);
+      const mau = CAP_GRAD[n];
+      const c = CAP_CHUAN[n];
+      const mot = cua[0];
+      const cau = mot ? tongCau(mot) : c.cau;
+      const phut = mot ? mot.phut : c.phut;
+      const phan = mot ? mot.phan.map(p => `${p.ten} · ${soCau(p)} câu`) : c.phan;
+      return `<button class="vp-lv" data-hsk="${n}"${cua.length ? '' : ' disabled'}>
+        <div class="vp-ban" style="background:linear-gradient(135deg,${mau[0]} 0%,${mau[1]} 100%)">
+          <span class="vp-word"><span>HSK</span><span>${n}</span></span>
+          <span class="vp-bb" style="color:${mau[2]}">${cua.length ? `${cua.length} đề` : 'sắp có'}</span>
+        </div>
+        <div class="vp-lvb">
+          <div class="vp-stats">
+            <div class="vp-stat"><span class="vp-sv">${cau}</span><span class="vp-sl">câu hỏi</span></div>
+            <div class="vp-stat"><span class="vp-sv">${phutRa(phut)}</span><span class="vp-sl">thời gian</span></div>
+            <div class="vp-stat"><span class="vp-sv">${c.dat}</span><span class="vp-sl">điểm đạt</span></div>
+          </div>
+          <div class="vp-chips">${phan.map(t => `<span class="vp-chip">${esc(t)}</span>`).join('')}</div>
+        </div>
+      </button>`;
+    }).join('')}</div></div>`;
+  el.querySelectorAll('[data-hsk]').forEach(b => b.onclick = () => Router.go('exam', { hsk: b.dataset.hsk }));
+}
+
+// ---- Trang 2: danh sách đề của một cấp ----------------------------------
+function veDanhSachDe(el, all, cap) {
+  const cua = all.filter(x => x.hsk === cap);
+  const kq = Exam.kq();
+  el.innerHTML = `<div class="vp">
+    <h2>Luyện đề HSK ${cap}</h2>
+    <div class="vp-pills">${[1, 2, 3, 4, 5, 6].filter(n => all.some(x => x.hsk === n)).map(n =>
+      `<button class="vp-pill${n === cap ? ' on' : ''}" data-hsk="${n}">HSK ${n}</button>`).join('')}
+      <button class="vp-pill" data-ve>‹ Tất cả cấp</button></div>
+    ${cua.length ? `<div class="vp-des">${cua.map(x => {
+      const r = kq[x.id];
+      const tt = !r ? ['', '📖 Chưa làm bài'] : r.tong >= 180 ? ['dat', `✅ Đạt ${r.tong}/300`] : ['chua', `✍️ ${r.tong}/300`];
+      return `<button class="vp-de" data-de="${esc(x.id)}">
+        <div class="vp-cov" style="background:linear-gradient(118deg,#ef7420 0%,#ef7420 52%,#fa9d4e 100%)">
+          <span class="vp-cw"><span>HSK</span><span class="vp-cn" style="color:#ef7420">${x.hsk}</span></span>
+          <span class="vp-cb">HSK ${x.hsk}</span>
+        </div>
+        <div class="vp-deb">
+          <span class="vp-st ${tt[0]}">${tt[1]}</span>
+          <span class="vp-det">${esc(x.ten)}</span>
+        </div>
+      </button>`;
+    }).join('')}</div>`
+    : `<section class="vp-card"><p class="vp-huong">HSK ${cap} chưa có đề nào.</p></section>`}
+  </div>`;
+  el.querySelectorAll('[data-hsk]').forEach(b => b.onclick = () => Router.go('exam', { hsk: b.dataset.hsk }));
+  el.querySelector('[data-ve]').onclick = () => Router.go('exam', {});
+  el.querySelectorAll('[data-de]').forEach(b => b.onclick = () => Router.go('exam', { de: b.dataset.de }));
+}
+
+// ---- Trang 3: chi tiết một đề -------------------------------------------
 function veChiTietDe(el, d) {
-  const mau = mauCap(d.hsk);
   const r = Exam.kq()[d.id];
-  el.innerHTML = `
-    <button class="btn sm" data-back>← Danh sách đề</button>
-    <section class="gr-hero" style="background:${mau}">
-      <div class="gr-han zh" style="font-size:36px">${esc(d.ten)}</div>
-      <p>HSK ${d.hsk}</p>
-    </section>
-    <section class="card">
-      <div class="grid-cards" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">
-        <div><span class="muted small">Tổng thời gian</span><br><b style="font-size:22px">${phutRa(d.phut)}</b></div>
-        <div><span class="muted small">Câu hỏi</span><br><b style="font-size:22px">${tongCau(d)}</b></div>
-        <div><span class="muted small">Điểm tối đa</span><br><b style="font-size:22px">300</b></div>
-        <div><span class="muted small">Điểm đạt</span><br><b style="font-size:22px">180</b></div>
+  const mauPhan = ['#1cb0f6', '#ff9600', '#58cc02'];
+  el.innerHTML = `<div class="vp">
+    <section class="vp-card">
+      <div class="vp-ttl">${esc(d.ten)} <span class="vp-free">MIỄN PHÍ</span></div>
+      <div class="vp-g4">
+        <div class="vp-box"><span class="vp-bv">${phutRa(d.phut)}</span><span class="vp-bl">Tổng thời gian</span></div>
+        <div class="vp-box"><span class="vp-bv">${tongCau(d)}</span><span class="vp-bl">Câu hỏi</span></div>
+        <div class="vp-box"><span class="vp-bv">300</span><span class="vp-bl">Điểm tối đa</span></div>
+        <div class="vp-box"><span class="vp-bv">180</span><span class="vp-bl">Điểm đạt</span></div>
       </div>
-      ${r ? `<p class="muted small" style="margin-top:12px">Lần trước: <b>${r.tong}/300</b> — ${r.tong >= 180 ? 'Đạt' : 'Chưa đạt'}</p>` : ''}
+      ${r ? `<p class="vp-huong" style="margin:12px 0 0">Lần trước: <b>${r.tong}/300</b> — ${r.tong >= 180 ? 'Đạt' : 'Chưa đạt'}</p>` : ''}
     </section>
-    <section class="card">
-      <h3>Chọn chế độ</h3>
-      <div class="gr-loc">
-        <button class="gr-tab on" style="background:${mau}" data-che="thi">Thi thử</button>
-        <button class="gr-tab" data-che="luyen">Luyện tập</button>
+    <section class="vp-card">
+      <div class="vp-mode-row">
+        <div>
+          <div class="vp-seg">
+            <button class="vp-sg on" data-che="thi">Thi thử</button>
+            <button class="vp-sg" data-che="luyen">Luyện tập</button>
+          </div>
+          <p class="vp-huong" style="margin:10px 0 0" data-mota>Đếm ngược ${phutRa(d.phut)} như thi thật, mỗi bài nghe chỉ nghe được 2 lần.</p>
+        </div>
+        <button class="vp-go" data-start>Bắt đầu làm bài →</button>
       </div>
-      <p class="muted small" data-mota>Đếm ngược ${phutRa(d.phut)} như thi thật, mỗi lời thoại chỉ nghe được 2 lần.</p>
-      <button class="btn primary" data-start>Bắt đầu làm bài →</button>
     </section>
-    <section class="card">
+    <section class="vp-card">
       <h3>Cấu trúc đề thi</h3>
-      <table class="gr-bang"><thead><tr><th>Phần thi</th><th>Dạng câu hỏi</th><th>Số câu</th><th>Thời gian</th><th>Điểm</th></tr></thead>
-      <tbody>${d.phan.map(p => `<tr>
-        <td><b>${esc(p.ten)}</b></td>
+      <table class="vp-tb"><thead><tr><th>Phần thi</th><th>Dạng câu hỏi</th><th>Số câu</th><th>Thời gian</th><th>Điểm</th></tr></thead>
+      <tbody>${d.phan.map((p, i) => `<tr>
+        <td><b><span class="vp-dot" style="background:${mauPhan[i % 3]}"></span>${esc(p.ten)}</b></td>
         <td>${p.nhom.map(g => esc(g.ten)).join(' · ')}</td>
         <td>${soCau(p)} câu</td>
         <td>${phutRa(p.phut)}</td>
         <td>${p.diem}</td>
       </tr>`).join('')}</tbody></table>
-    </section>`;
+    </section>
+    <button class="vp-nb" data-back>‹ Danh sách đề</button>
+  </div>`;
 
   let che = 'thi';
   el.querySelector('[data-back]').onclick = () => Router.go('exam', { hsk: d.hsk });
   el.querySelectorAll('[data-che]').forEach(b => b.onclick = () => {
     che = b.dataset.che;
-    el.querySelectorAll('[data-che]').forEach(x => {
-      x.classList.toggle('on', x === b);
-      x.style.background = x === b ? mau : '';
-    });
+    el.querySelectorAll('[data-che]').forEach(x => x.classList.toggle('on', x === b));
     el.querySelector('[data-mota]').textContent = che === 'thi'
-      ? `Đếm ngược ${phutRa(d.phut)} như thi thật, mỗi lời thoại chỉ nghe được 2 lần.`
+      ? `Đếm ngược ${phutRa(d.phut)} như thi thật, mỗi bài nghe chỉ nghe được 2 lần.`
       : 'Không đếm ngược, nghe lại bao nhiêu lần cũng được, nộp xong xem đáp án từng câu.';
   });
   el.querySelector('[data-start]').onclick = () => Router.go('exam', { de: d.id, lam: che });
 }
 
+// ---- Trang 4: làm bài ----------------------------------------------------
 function veLamBai(el, d, che) {
-  const mau = mauCap(d.hsk);
   const thi = che === 'thi';
   const dap = {};            // id câu -> đáp án đã chọn
   const daNghe = {};         // id câu -> số lần đã nghe
-  let phanHienTai = 0, conLai = d.phut * 60, dongHo = null, daNop = false;
+  let conLai = d.phut * 60, dongHo = null, daNop = false, toc = 1;
+
+  // Đánh số câu chạy suốt đề (1..80) như vocapy, và gom các nhóm thành từng trang
+  const nhoms = [];
+  let dem = 0;
+  d.phan.forEach((p, pi) => p.nhom.forEach((g, gi) => {
+    nhoms.push({ p, pi, g, gi, tu: dem + 1, den: dem + g.cau.length });
+    dem += g.cau.length;
+  }));
+  const tong = dem;
+  let nay = 0;               // trang nhóm đang xem
 
   const idCau = (pi, gi, ci) => `${pi}.${gi}.${ci}`;
-  const chuCau = s => esc(s).replace(/___/g, '<span class="ex-trong">____</span>');
+  const daLam = id => dap[id] !== undefined && dap[id] !== '';
+  const soDaLam = () => Object.keys(dap).filter(daLam).length;
+  const chuCau = s => esc(s).replace(/___/g, '<span class="vp-blank">　</span>');
+  const gioRa = s => `${String(Math.floor(s / 3600)).padStart(1, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-  function veCau(p, pi, g, gi, c, ci, stt) {
+  function veCau(n, pi, g, gi, c, ci) {
     const id = idCau(pi, gi, ci);
     const chon = dap[id];
-    const nut = (ds, kieu) => ds.map((t, i) => `
-      <button class="ex-chon${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}"${chon === i ? ` style="border-color:${mau};background:${mau}1a"` : ''}>
-        <b>${kieu === 'chu' ? String.fromCharCode(65 + i) : i + 1}</b> <span class="zh">${esc(t)}</span>
-      </button>`).join('');
+    const diem = (n <= 0 ? 0 : Math.round(d.phan[pi].diem / soCau(d.phan[pi]) * 100) / 100);
+    const hang = ds => `<div class="vp-rows">${ds.map((t, i) => `
+      <button class="vp-row${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}">
+        <span class="vp-rk">${String.fromCharCode(65 + i)}</span><span class="zh">${esc(t)}</span>
+      </button>`).join('')}</div>`;
+    const chuCai = n2 => `<div class="vp-letters">${g.kho.map((t, i) => `
+      <button class="vp-lt${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}">${String.fromCharCode(65 + i)}</button>`).join('')}</div>${n2 || ''}`;
 
     let than = '';
     if (g.dang === 'ghep') {
-      than = (c.loi ? ngheHtml(id, c.loi) : `<p class="zh ex-de">${chuCau(c.de)}</p>`) +
-        `<div class="ex-hang">${g.kho.map((t, i) => `
-          <button class="ex-o${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}"${chon === i ? ` style="background:${mau};color:#fff"` : ''}>${String.fromCharCode(65 + i)}</button>`).join('')}</div>`;
+      than = (c.loi ? '' : `<p class="zh vp-de2">${chuCau(c.de)}</p>`) + chuCai();
     } else if (g.dang === 'dungsai') {
-      than = ngheHtml(id, c.loi) + `<p class="zh ex-de">${esc(c.nhanDinh)}</p>` +
-        `<div class="ex-hang">${['Đúng', 'Sai'].map((t, i) => `
-          <button class="ex-chon${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}"${chon === i ? ` style="border-color:${mau};background:${mau}1a"` : ''}>${t}</button>`).join('')}</div>`;
+      than = `<p class="zh vp-de2">★ ${esc(c.nhanDinh)}</p>
+        <div class="vp-tf">${['Đúng', 'Sai'].map((t, i) => `
+          <button class="vp-tfb${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}"><b>${i ? 'FALSE' : 'TRUE'}</b><span>${t}</span></button>`).join('')}</div>`;
     } else if (g.dang === 'hoithoai') {
-      than = ngheHtml(id, c.loi) + `<p class="zh ex-de">${esc(c.hoi)}</p><div class="ex-cot">${nut(c.lua, 'chu')}</div>`;
+      than = `<p class="zh vp-de2">${esc(c.hoi)}</p>` + hang(c.lua);
     } else if (g.dang === 'dienTu') {
-      than = `<p class="zh ex-de">${chuCau(c.de)}</p>
-        <div class="ex-hang">${g.kho.map((t, i) => `
-          <button class="ex-chon${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}"${chon === i ? ` style="border-color:${mau};background:${mau}1a"` : ''}><b>${String.fromCharCode(65 + i)}</b> <span class="zh">${esc(t)}</span></button>`).join('')}</div>`;
+      than = `<p class="zh vp-de2">${chuCau(c.de)}</p>` + chuCai();
     } else if (g.dang === 'doanvan') {
-      than = `${c.doan ? `<p class="zh ex-doan">${esc(c.doan)}</p>` : ''}<p class="zh ex-de">${esc(c.hoi)}</p><div class="ex-cot">${nut(c.lua, 'chu')}</div>`;
+      than = `${c.doan ? `<p class="zh vp-pass">${esc(c.doan)}</p>` : ''}<p class="zh vp-de2">${esc(c.hoi)}</p>` + hang(c.lua);
     } else if (g.dang === 'sapxep') {
-      than = `<div class="ex-hang">${c.tu.map(t => `<span class="ex-tu zh">${esc(t)}</span>`).join('')}</div>
-        <input class="input" data-go="${id}" value="${esc(chon || '')}" placeholder="Viết câu hoàn chỉnh">`;
+      than = `<div class="vp-words">${c.tu.map(t => `<span class="vp-w zh">${esc(t)}</span>`).join('')}</div>
+        <input class="vp-in zh" data-go="${id}" value="${esc(chon || '')}" placeholder="Viết câu hoàn chỉnh...">`;
     } else if (g.dang === 'dienChu') {
-      than = `<p class="zh ex-de">${chuCau(c.de)}</p>
-        <div class="row gap"><span class="muted small">gợi ý: ${esc(c.goi || '')}</span>
-        <input class="input" style="width:110px" data-go="${id}" value="${esc(chon || '')}" placeholder="chữ Hán"></div>`;
+      than = `<p class="zh vp-de2">${esc(c.de).replace(/___/g, `<b>${esc(c.goi || '')}</b><span class="vp-blank">　</span>`)}</p>
+        <input class="vp-in zh" data-go="${id}" value="${esc(chon || '')}" placeholder="Điền từ thích hợp...">`;
     }
-    return `<div class="ex-cau" data-cau="${id}"><div class="ex-stt" style="background:${mau}">${stt}</div><div class="ex-than">${than}</div></div>`;
-  }
-
-  function ngheHtml(id, loi) {
-    const con = thi ? 2 - (daNghe[id] || 0) : null;
-    return `<div class="ex-nghe">
-      <button class="ex-phat" data-nghe="${id}" data-loi="${esc(loi)}"${thi && con <= 0 ? ' disabled' : ''} style="background:${mau}">▶</button>
-      <span class="muted small" data-conlai="${id}">${thi ? `Còn ${Math.max(0, con)} lần nghe` : 'Nghe không giới hạn'}</span>
-      <select class="input ex-toc" style="width:80px">${[0.75, 0.9, 1, 1.1, 1.25].map(v => `<option value="${v}"${v === 1 ? ' selected' : ''}>${v}x</option>`).join('')}</select>
-    </div>`;
+    return `<div class="vp-q" data-cau="${id}">
+      <div class="vp-qh"><span class="vp-qn">${n}</span><span class="vp-qk">${esc(g.ten)}</span><span class="vp-qp">${diem} điểm</span></div>
+      ${than}</div>`;
   }
 
   function ve() {
-    const p = d.phan[phanHienTai];
-    let stt = 0;
-    el.innerHTML = `
-      <div class="ex-dau">
-        <button class="btn sm" data-thoat>‹ Thoát</button>
-        <div class="gr-loc" style="margin:0">${d.phan.map((x, i) =>
-          `<button class="gr-tab${i === phanHienTai ? ' on' : ''}"${i === phanHienTai ? ` style="background:${mau}"` : ''} data-phan="${i}">${esc(x.ten)}</button>`).join('')}</div>
-        <b class="ex-gio" data-gio>${thi ? gioRa(conLai) : 'Luyện tập'}</b>
-        <button class="btn primary" data-nop>Nộp bài</button>
+    const N = nhoms[nay];
+    const { p, pi, g, gi } = N;
+    const loiNhom = g.cau.map(c => c.loi).filter(Boolean).join('　');
+    const con = thi ? 2 - (daNghe['n' + nay] || 0) : null;
+    el.innerHTML = `<div class="vp">
+      <div class="vp-top">
+        <button class="vp-exit" data-thoat>‹ Thoát</button>
+        ${d.phan.map((x, i) => `<button class="vp-tab${i === pi ? ' on' : ''}" data-phan="${i}">${esc(x.ten)}</button>`).join('')}
+        <span class="vp-mode">${thi ? 'Kiểm tra' : 'Luyện tập'}</span>
       </div>
-      ${p.nhom.map((g, gi) => `
-        <section class="card">
-          <h3>${esc(g.ten)}</h3>
-          ${g.huong ? `<p class="muted small">${esc(g.huong)}</p>` : ''}
-          ${g.kho ? `<div class="ex-kho"><span class="muted small">Kho đáp án chung</span><div class="ex-hang">${g.kho.map((t, i) =>
-            `<span class="ex-o"><b>${String.fromCharCode(65 + i)}</b> <span class="zh">${esc(t)}</span></span>`).join('')}</div></div>` : ''}
-          ${g.cau.map((c, ci) => veCau(p, phanHienTai, g, gi, c, ci, ++stt)).join('')}
-        </section>`).join('')}`;
+      <div class="vp-lay">
+        <div>
+          ${loiNhom ? `<div class="vp-play">
+            <button class="vp-pb" data-nghe${thi && con <= 0 ? ' disabled' : ''}>▶</button>
+            <p class="vp-ph">Phần ${esc(p.ten)} · đoạn ${nay + 1}/${nhoms.length}</p>
+            <span class="vp-pm">${thi ? `Còn ${Math.max(0, con)} lần nghe` : 'Nghe không giới hạn'}
+              <select class="vp-toc">${[0.75, 0.9, 1, 1.1, 1.25].map(v => `<option value="${v}"${v === toc ? ' selected' : ''}>${v}x</option>`).join('')}</select></span>
+          </div>` : ''}
+          <section class="vp-grp">
+            <div class="vp-gh"><span class="vp-kind">${esc(g.ten)}</span><span class="vp-gn">${esc(p.ten)} · Nhóm ${nay + 1}/${nhoms.length}</span></div>
+            ${g.huong ? `<p class="vp-huong">${esc(g.huong)}</p>` : ''}
+            ${g.kho ? `<div class="vp-bank"><p class="vp-bt">KHO ĐÁP ÁN CHUNG</p>${g.kho.map((t, i) =>
+              `<div class="vp-bline"><span class="vp-key">${String.fromCharCode(65 + i)}</span><span class="zh">${esc(t)}</span></div>`).join('')}</div>` : ''}
+            ${g.cau.map((c, ci) => veCau(N.tu + ci, pi, g, gi, c, ci)).join('')}
+            <div class="vp-nav">
+              <button class="vp-nb" data-truoc${nay ? '' : ' disabled'}>‹ Bài trước</button>
+              <span class="vp-nc">Câu ${N.tu === N.den ? N.tu : `${N.tu}–${N.den}`} / ${tong}</span>
+              ${nay < nhoms.length - 1 ? '<button class="vp-next" data-sau>Bài tiếp ›</button>' : '<button class="vp-next" style="background:#ff4b4b;box-shadow:0 3px 0 0 #ea2b2b" data-nop2>Nộp bài</button>'}
+            </div>
+          </section>
+        </div>
+        <aside class="vp-side">
+          ${thi ? `<div class="vp-clock"><div class="vp-cl">THỜI GIAN CÒN LẠI</div><div class="vp-cv" data-gio>${gioRa(conLai)}</div></div>` : ''}
+          <button class="vp-nop" data-nop>Nộp bài</button>
+          <div class="vp-cnt"><span>Đã trả lời</span><span><b>${soDaLam()}</b> /${tong} câu</span></div>
+          ${d.phan.map((x, i) => {
+            const ns = nhoms.filter(y => y.pi === i);
+            const tu = ns[0].tu, den = ns[ns.length - 1].den;
+            let xong = 0;
+            ns.forEach(y => y.g.cau.forEach((c, ci) => { if (daLam(idCau(y.pi, y.gi, ci))) xong++; }));
+            return `<div class="vp-sec"><span>${esc(x.ten).toUpperCase()}</span><b>${xong}/${den - tu + 1}</b></div>
+              <div class="vp-grid">${ns.map(y => y.g.cau.map((c, ci) => {
+                const n = y.tu + ci;
+                const cl = daLam(idCau(y.pi, y.gi, ci)) ? ' xong' : '';
+                const cur = y === N ? ' nay' : '';
+                return `<button class="vp-cell${cl}${cur}" data-di="${nhoms.indexOf(y)}">${n}</button>`;
+              }).join('')).join('')}</div>`;
+          }).join('')}
+          <div class="vp-leg"><span><i style="background:#fff0d6;border-color:#ff9600"></i>Đã trả lời</span><span><i></i>Chưa trả lời</span><span><i style="border-color:#1cb0f6"></i>Đang xem</span></div>
+        </aside>
+      </div>
+    </div>`;
 
     el.querySelector('[data-thoat]').onclick = () => { dung(); Router.go('exam', { de: d.id }); };
-    el.querySelectorAll('[data-phan]').forEach(b => b.onclick = () => { phanHienTai = Number(b.dataset.phan); ve(); window.scrollTo(0, 0); });
+    el.querySelectorAll('[data-phan]').forEach(b => b.onclick = () => { nay = nhoms.findIndex(x => x.pi === Number(b.dataset.phan)); ve(); window.scrollTo(0, 0); });
+    el.querySelectorAll('[data-di]').forEach(b => b.onclick = () => { nay = Number(b.dataset.di); ve(); window.scrollTo(0, 0); });
+    const truoc = el.querySelector('[data-truoc]'), sau = el.querySelector('[data-sau]');
+    if (truoc) truoc.onclick = () => { if (nay) { nay--; ve(); window.scrollTo(0, 0); } };
+    if (sau) sau.onclick = () => { nay++; ve(); window.scrollTo(0, 0); };
     el.querySelector('[data-nop]').onclick = nop;
+    const nop2 = el.querySelector('[data-nop2]'); if (nop2) nop2.onclick = nop;
     el.querySelectorAll('[data-dap]').forEach(b => b.onclick = () => { dap[b.dataset.dap] = Number(b.dataset.gt); ve(); });
     el.querySelectorAll('[data-go]').forEach(i => i.oninput = () => { dap[i.dataset.go] = i.value.trim(); });
-    el.querySelectorAll('[data-nghe]').forEach(b => b.onclick = () => {
-      const id = b.dataset.nghe;
-      if (thi && (daNghe[id] || 0) >= 2) return;
-      const toc = Number(b.parentElement.querySelector('.ex-toc').value) || 1;
-      // Bỏ nhãn người nói, thay bằng quãng nghỉ, không thì máy đọc luôn chữ "nam", "nu"
-      const loi = b.dataset.loi.replace(/[男女]\s*[：:]\s*/g, '，').replace(/^，/, '');
+    const sel = el.querySelector('.vp-toc'); if (sel) sel.onchange = () => { toc = Number(sel.value) || 1; };
+    const phat = el.querySelector('[data-nghe]');
+    if (phat) phat.onclick = () => {
+      const k = 'n' + nay;
+      if (thi && (daNghe[k] || 0) >= 2) return;
+      // Bỏ nhãn người nói, thay bằng quãng nghỉ, không thì máy đọc luôn chữ "nam", "nữ"
+      const loi = loiNhom.replace(/[男女]\s*[：:]\s*/g, '，').replace(/^，/, '');
       if (!docHan(loi, toc)) { toast('Máy chưa có giọng tiếng Trung. Cài gói ngôn ngữ Trung trong Windows.', 'warning'); return; }
-      daNghe[id] = (daNghe[id] || 0) + 1;
-      if (thi) {
-        const con = Math.max(0, 2 - daNghe[id]);
-        el.querySelector(`[data-conlai="${id}"]`).textContent = `Còn ${con} lần nghe`;
-        if (!con) b.disabled = true;
-      }
-    });
+      daNghe[k] = (daNghe[k] || 0) + 1;
+      if (thi) ve();
+    };
   }
 
-  const gioRa = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   function dung() { clearInterval(dongHo); speechSynthesis.cancel(); }
 
   function nop() {
@@ -5441,7 +5640,7 @@ function veLamBai(el, d, che) {
     daNop = true;
     dung();
     const chiTiet = [];
-    let tong = 0;
+    let diemTong = 0;
     d.phan.forEach((p, pi) => {
       const n = soCau(p);
       let dung2 = 0;
@@ -5460,11 +5659,11 @@ function veLamBai(el, d, che) {
         else chiTiet.push({ phan: p.ten, nhom: g.ten, dapAn: dapRa(g, c), cua: cuaRa(g, c, ta) });
       }));
       const diem = Math.round(dung2 / n * p.diem);
-      tong += diem;
+      diemTong += diem;
       p._diem = diem; p._dung = dung2; p._tong = n;
     });
-    Exam.luu(d.id, { tong, luc: Date.now(), che });
-    veKetQua(tong, chiTiet);
+    Exam.luu(d.id, { tong: diemTong, luc: Date.now(), che });
+    veKetQua(diemTong, chiTiet);
   }
 
   const dapRa = (g, c) => g.dang === 'dungsai' ? (c.dapAn ? 'Đúng' : 'Sai')
@@ -5474,20 +5673,21 @@ function veLamBai(el, d, che) {
     : g.dang === 'dungsai' ? (ta === 0 ? 'Đúng' : 'Sai')
     : typeof ta === 'number' ? (g.kho || c.lua)[ta] : ta;
 
-  function veKetQua(tong, chiTiet) {
-    const dat = tong >= 180;
-    el.innerHTML = `
-      <section class="gr-hero" style="background:${dat ? '#2f9e5e' : '#c0392b'}">
-        <div class="gr-han" style="font-size:52px">${tong}<span style="font-size:26px">/300</span></div>
-        <p>${dat ? 'Đạt — mốc qua là 180' : 'Chưa đạt — cần 180 điểm'}</p>
+  function veKetQua(diemTong, chiTiet) {
+    const dat = diemTong >= 180;
+    el.innerHTML = `<div class="vp">
+      <section class="vp-res" style="background:linear-gradient(135deg,${dat ? '#58cc02,#89e219' : '#ff4b4b,#ff8080'})">
+        <div class="vp-rv">${diemTong}<span>/300</span></div>
+        <p style="margin:8px 0 0;font-weight:700">${dat ? 'Đạt — mốc qua là 180' : 'Chưa đạt — cần 180 điểm'}</p>
       </section>
-      <section class="card"><h3>Từng phần</h3>
-        ${d.phan.map(p => `<div class="setting"><div class="t"><b>${esc(p.ten)}</b><span>${p._dung}/${p._tong} câu đúng</span></div><b>${p._diem}/${p.diem}</b></div>`).join('')}
+      <section class="vp-card"><h3>Từng phần</h3>
+        ${d.phan.map(p => `<div class="vp-line"><span><b>${esc(p.ten)}</b><small>${p._dung}/${p._tong} câu đúng</small></span><b style="color:#ff9600">${p._diem}/${p.diem}</b></div>`).join('')}
       </section>
-      ${chiTiet.length ? `<section class="card"><h3>Câu làm sai (${chiTiet.length})</h3>
-        ${chiTiet.map(x => `<div class="setting"><div class="t"><b class="zh">${esc(x.dapAn)}</b><span>${esc(x.phan)} · ${esc(x.nhom)} — bạn chọn: ${esc(x.cua)}</span></div></div>`).join('')}
-      </section>` : '<section class="card"><p>Đúng hết. Không có câu nào để xem lại.</p></section>'}
-      <div class="row gap"><button class="btn primary" data-lai>Làm lại đề này</button><button class="btn" data-ve>Danh sách đề</button></div>`;
+      ${chiTiet.length ? `<section class="vp-card"><h3>Câu làm sai (${chiTiet.length})</h3>
+        ${chiTiet.map(x => `<div class="vp-line"><span><b class="zh">${esc(x.dapAn)}</b><small>${esc(x.phan)} · ${esc(x.nhom)} — bạn chọn: ${esc(x.cua)}</small></span></div>`).join('')}
+      </section>` : '<section class="vp-card"><p>Đúng hết. Không có câu nào để xem lại.</p></section>'}
+      <div class="vp-nav"><button class="vp-go" data-lai>Làm lại đề này</button><button class="vp-nb" data-ve>Danh sách đề</button></div>
+    </div>`;
     el.querySelector('[data-lai]').onclick = () => Router.go('exam', { de: d.id });
     el.querySelector('[data-ve]').onclick = () => Router.go('exam', { hsk: d.hsk });
   }
