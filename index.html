@@ -694,6 +694,14 @@ body.cr7-world{background:var(--bg);color:var(--text);font-family:"Segoe UI",Ari
 @media(prefers-reduced-motion:reduce){.cr7-world *,.cr7-world *:before,.cr7-world *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:600px){.cr7-page-banner-home h1{max-width:calc(100% - 88px);font-size:27px}.cr7-page-banner-home p{max-width:calc(100% - 88px)}}
 
+
+/* Ngữ pháp */
+.grammar-card{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;cursor:pointer;border:none;font:inherit;color:inherit}
+.grammar-card:hover{transform:translateY(-2px)}
+.grammar-han{font-size:30px;font-weight:700;line-height:1.1}
+.grammar-ct{border-left:3px solid var(--accent,#c0392b);padding:4px 0 4px 12px;margin:12px 0}
+.grammar-so{display:inline-block;min-width:22px;height:22px;border-radius:50%;background:var(--accent,#c0392b);color:#fff;font-size:12px;text-align:center;line-height:22px;margin-right:6px}
+.grammar-vd{display:flex;flex-direction:column;gap:2px;margin:8px 0 0}
 </style>
 <style>
 .coach-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 24px;flex-wrap:wrap}.coach-head h2{font-size:clamp(24px,3.2vw,38px);margin:8px 0}.coach-kicker{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.13em}.coach-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.coach-metrics .card{display:flex;flex-direction:column;gap:8px;margin:0}.coach-number{display:block;font-size:clamp(21px,2.2vw,30px);line-height:1.5}.coach-number small{font-size:16px;color:var(--muted)}.coach-message{display:flex;gap:16px;align-items:center;border:1px solid var(--border);border-left:5px solid var(--brand);padding:20px;border-radius:18px;margin:20px 0;background:var(--surface)}.coach-message>span{font-size:32px}.coach-message>div{flex:1}.coach-message p{margin:7px 0}.coach-hall{border:1px solid #a58a52;padding:28px;border-radius:24px;background:linear-gradient(120deg,#162d24,#2b3022);color:#f8edcf}.coach-hall .coach-kicker{color:#e1c784}.coach-hall .muted{color:#c7c8b4}.coach-grand{display:flex;gap:24px;align-items:center;padding:24px 0;border-bottom:1px solid #6a6341;margin-bottom:24px}.coach-grand-icon{font-size:84px}.coach-grand h3{color:#e9cc84}.coach-trophies{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}.coach-trophies article{display:flex;flex-direction:column;gap:8px;text-align:center;align-items:center;padding:18px;background:#ffffff09;border:1px solid #ffffff18;border-radius:16px}.coach-trophies article>span{font-size:44px}.coach-schedule{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:16px 0}.coach-schedule>span{display:flex;flex-direction:column;padding:12px 8px;border:1px solid var(--border);border-radius:12px;text-align:center;gap:6px}.coach-schedule small{color:var(--muted)}.coach-schedule b{white-space:nowrap}.coach-stats{margin-bottom:40px}.coach-studybar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;margin:12px 0}.lv-6{color:#f2cd69;background:#473c22}.coach-metrics .input{width:auto;display:inline-block}.coach-hall h2{margin:10px 0}.coach-hall p{line-height:1.7}@media(max-width:760px){.coach-metrics{grid-template-columns:1fr}.coach-message{flex-wrap:wrap}.coach-schedule{grid-template-columns:repeat(4,minmax(0,1fr))}.coach-grand{gap:12px}.coach-grand-icon{font-size:56px}.coach-hall{padding:18px}.coach-head .btn{width:100%}.coach-hall .setting{flex-wrap:wrap}}
@@ -4978,6 +4986,105 @@ const StudyTracker = {
   }
 };
 const studyBar = () => '<div class="card coach-studybar"><span data-study-info>⏱ Đang học</span><button class="btn sm" data-study-pause>Tạm dừng học</button></div>';
+/* Ngữ pháp: nội dung nằm hẳn trong grammar.json, thêm bài là sửa file đó,
+   không đụng tới code. */
+const Grammar = {
+  lessons: null,
+  async load() {
+    if (this.lessons) return this.lessons;
+    try {
+      const r = await fetch('grammar.json');
+      this.lessons = (await r.json()).lessons || [];
+    } catch { this.lessons = []; }
+    return this.lessons;
+  },
+  done() { return Store.data.settings.grammarDone || (Store.data.settings.grammarDone = []); },
+  isDone(id) { return this.done().includes(id); },
+  mark(id) {
+    const d = this.done();
+    if (!d.includes(id)) { d.push(id); Store.save(); }
+  },
+};
+
+registerPage({
+  id: 'grammar', title: 'Ngữ pháp', icon: '📘', order: 2.5,
+  async render(el, params = {}) {
+    const all = await Grammar.load();
+    if (!all.length) { el.innerHTML = '<section class="card"><h3>Ngữ pháp</h3><p class="muted">Chưa tải được grammar.json.</p></section>'; return; }
+
+    const one = params.lesson && all.find(l => l.id === params.lesson);
+    if (one) return veBaiHoc(el, one);
+
+    const cap = Number(params.hsk) || 1;
+    const cua = all.filter(l => l.hsk === cap);
+    el.innerHTML = cr7PageBanner('trophy', 'Ngữ pháp', 'Mỗi bài một điểm ngữ pháp: câu mẫu, giải thích, cấu trúc và câu luyện.') + `
+      <div class="row gap wrap" style="margin:18px 0">${[1,2,3,4,5,6].map(n =>
+        `<button class="btn${n === cap ? ' primary' : ''}" data-hsk="${n}">HSK ${n}</button>`).join('')}</div>
+      ${cua.length ? `<div class="grid-cards">${cua.map(l => `
+        <button class="card grammar-card" data-lesson="${esc(l.id)}">
+          <div class="grammar-han zh">${esc(l.han)}</div>
+          <span class="muted small">HSK ${l.hsk} · ${esc(l.bai)}${Grammar.isDone(l.id) ? ' · đã học' : ''}</span>
+          <b>${esc(l.title)}</b>
+          <span class="muted small">${(l.cauTruc || []).length} cấu trúc · ${(l.luyenTap || []).length} câu luyện</span>
+        </button>`).join('')}</div>`
+        : `<section class="card"><p class="muted">HSK ${cap} chưa có bài nào. Thêm vào <b>grammar.json</b> là nó hiện ra đây.</p></section>`}`;
+
+    el.querySelectorAll('[data-hsk]').forEach(b => b.onclick = () => Router.go('grammar', { hsk: b.dataset.hsk }));
+    el.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => Router.go('grammar', { lesson: b.dataset.lesson }));
+  },
+});
+
+function veBaiHoc(el, l) {
+  const cau = (c) => `<div class="grammar-vd"><b class="zh">${esc(c.han)}</b><span class="muted small">${esc(c.pinyin || '')}</span><span>${esc(c.vi || '')}</span></div>`;
+  el.innerHTML = `
+    <button class="btn sm" data-back>← Ngữ pháp HSK ${l.hsk}</button>
+    <section class="card" style="margin-top:14px;text-align:center">
+      <div class="grammar-han zh" style="font-size:40px">${esc(l.han)}</div>
+      <p class="muted">${esc(l.pinyin || '')}</p>
+      <h3>${esc(l.bai)}: ${esc(l.title)}</h3>
+      <p class="muted small">${esc(l.desc || '')}</p>
+    </section>
+    ${l.mau ? `<section class="card"><h3>Câu mẫu</h3>${cau(l.mau)}</section>` : ''}
+    ${(l.giaiThich || []).length ? `<section class="card"><h3>Giải thích</h3>${l.giaiThich.map(p => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
+    ${(l.cauTruc || []).length ? `<section class="card"><h3>Cấu trúc (${l.cauTruc.length})</h3>${l.cauTruc.map((c, i) => `
+      <div class="grammar-ct">
+        <span class="grammar-so">${i + 1}</span>
+        <b class="zh">${esc(c.pattern)}</b>
+        <p class="muted small">${esc(c.note || '')}</p>
+        ${(c.vd || []).map(cau).join('')}
+      </div>`).join('')}</section>` : ''}
+    ${(l.luyenTap || []).length ? `<section class="card"><h3>Luyện tập</h3>
+      ${l.luyenTap.map((q, i) => `
+        <div class="setting" data-q="${i}">
+          <div class="t"><b class="zh">${esc(q.han)}</b><span>${esc(q.vi || '')}</span></div>
+          <div class="row gap"><input class="input" style="width:110px" placeholder="điền">
+          <span class="small" data-kq></span></div>
+        </div>`).join('')}
+      <button class="btn primary" data-check>Kiểm tra</button>
+      <span class="small" data-diem style="margin-left:10px"></span>
+    </section>` : ''}
+    ${(l.faq || []).length ? `<section class="card"><h3>Câu hỏi thường gặp</h3>${l.faq.map(f => `
+      <div class="setting"><div class="t"><b>${esc(f.hoi)}</b><span>${esc(f.dap)}</span></div></div>`).join('')}</section>` : ''}`;
+
+  el.querySelector('[data-back]').onclick = () => Router.go('grammar', { hsk: l.hsk });
+
+  const btn = el.querySelector('[data-check]');
+  if (btn) btn.onclick = () => {
+    let dung = 0;
+    el.querySelectorAll('[data-q]').forEach(row => {
+      const q = l.luyenTap[Number(row.dataset.q)];
+      // So sánh sau khi bỏ khoảng trắng; đáp án có thể nhiều cách viết, ngăn bằng "/"
+      const nhap = row.querySelector('input').value.trim();
+      const ok = String(q.dapAn).split('/').some(a => a.trim() === nhap);
+      if (ok) dung++;
+      row.querySelector('[data-kq]').textContent = ok ? '✓' : '✗ ' + q.dapAn;
+      row.querySelector('[data-kq]').style.color = ok ? 'var(--ok, #2f7d4f)' : '#b3261e';
+    });
+    el.querySelector('[data-diem]').textContent = `${dung}/${l.luyenTap.length}`;
+    if (dung === l.luyenTap.length) { Grammar.mark(l.id); toast('Xong bài ' + l.title, 'success'); }
+  };
+}
+
 registerPage({id:'coach',title:'CR7 Coach',icon:'🏆',order:5.5,render:el=>Coach.mount(el)});
 const originalStatsRender=Registry.pages.get('stats').render;
 Registry.pages.get('stats').render=(el,...args)=>{const old=originalStatsRender(el,...args),panel=document.createElement('section');panel.className='coach-stats';el.prepend(panel);const off=Coach.mount(panel);return()=>{old?.();off();};};

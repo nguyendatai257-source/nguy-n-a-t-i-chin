@@ -9,7 +9,7 @@
  * chắc chắn nhất.
  * Chỉ đổi AUDIO_VERSION khi thay file trong thư mục audio/.
  */
-const SHELL_VERSION = '24';
+const SHELL_VERSION = '25';
 const AUDIO_VERSION = '1';
 
 const SHELL_CACHE = `tys-shell-v${SHELL_VERSION}`;
@@ -21,6 +21,7 @@ const CRITICAL = ['./index.html', './pwa.js', './auth.js', './notify.js'];
 const OPTIONAL = [
   './mascot.js',
   './characters.json',
+  './grammar.json',
   './characters/hamster/sheet.png',
   './characters/meo/sheet.png',
   './characters/tho/sheet.png',

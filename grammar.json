@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "_huongDan": "Thêm bài mới: chép một mục trong lessons rồi sửa. hsk = 1..6. cauTruc là các mẫu câu, luyenTap là câu điền từ, faq là hỏi đáp cuối bài. Bỏ trống phần nào thì phần đó không hiện.",
+  "lessons": [
+    {
+      "id": "hsk1-shi",
+      "hsk": 1,
+      "bai": "Bài 2",
+      "han": "是字句",
+      "pinyin": "shì zì jù",
+      "title": "Câu chữ 是",
+      "desc": "Nói A là B, và cách phủ định bằng 不是.",
+      "mau": { "han": "我是学生。", "pinyin": "Wǒ shì xuéshēng.", "vi": "Tôi là học sinh." },
+      "giaiThich": [
+        "是 nối hai danh từ để nói cái này là cái kia. Khác tiếng Việt, 是 không dùng trước tính từ: “Tôi mệt” nói 我很累, không nói 我是累.",
+        "Phủ định đặt 不 ngay trước 是."
+      ],
+      "cauTruc": [
+        { "pattern": "A + 是 + B", "note": "A là B.", "vd": [
+          { "han": "他是老师。", "pinyin": "Tā shì lǎoshī.", "vi": "Anh ấy là giáo viên." },
+          { "han": "这是我的书。", "pinyin": "Zhè shì wǒ de shū.", "vi": "Đây là sách của tôi." }
+        ]},
+        { "pattern": "A + 不是 + B", "note": "A không phải là B.", "vd": [
+          { "han": "我不是医生。", "pinyin": "Wǒ bú shì yīshēng.", "vi": "Tôi không phải bác sĩ." }
+        ]}
+      ],
+      "luyenTap": [
+        { "han": "我___中国人。", "dapAn": "是", "vi": "Tôi là người Trung Quốc." },
+        { "han": "他___我的朋友。", "dapAn": "是", "vi": "Anh ấy là bạn tôi." },
+        { "han": "这___我的车。", "dapAn": "不是", "vi": "Đây không phải xe của tôi." }
+      ],
+      "faq": [
+        { "hoi": "Vì sao 不是 đọc là bú shì chứ không phải bù shì?", "dap": "不 đứng trước thanh 4 thì đổi thành thanh 2. 是 là thanh 4 nên 不是 đọc bú shì." },
+        { "hoi": "Khi nào bỏ được 是?", "dap": "Trước tính từ thì bỏ, thay bằng 很: 她很漂亮 chứ không nói 她是漂亮." }
+      ]
+    },
+    {
+      "id": "hsk1-ma",
+      "hsk": 1,
+      "bai": "Bài 3",
+      "han": "吗",
+      "pinyin": "ma",
+      "title": "Câu hỏi với 吗",
+      "desc": "Biến một câu kể thành câu hỏi có / không.",
+      "mau": { "han": "你是学生吗？", "pinyin": "Nǐ shì xuéshēng ma?", "vi": "Bạn là học sinh phải không?" },
+      "giaiThich": [
+        "Giữ nguyên câu kể, thêm 吗 vào cuối là thành câu hỏi. Trật tự từ không đổi — đây là chỗ dễ hơn tiếng Anh, không phải đảo chủ ngữ với động từ.",
+        "吗 đọc thanh nhẹ."
+      ],
+      "cauTruc": [
+        { "pattern": "Câu kể + 吗 ？", "note": "Hỏi có đúng vậy không.", "vd": [
+          { "han": "你忙吗？", "pinyin": "Nǐ máng ma?", "vi": "Bạn bận không?" },
+          { "han": "他去吗？", "pinyin": "Tā qù ma?", "vi": "Anh ấy đi không?" }
+        ]}
+      ],
+      "luyenTap": [
+        { "han": "你好___？", "dapAn": "吗", "vi": "Bạn khỏe không?" },
+        { "han": "这是你的书___？", "dapAn": "吗", "vi": "Đây là sách của bạn phải không?" }
+      ],
+      "faq": [
+        { "hoi": "Câu đã có từ để hỏi rồi thì còn thêm 吗 không?", "dap": "Không. 你是谁吗？ là sai, chỉ nói 你是谁？" }
+      ]
+    },
+    {
+      "id": "hsk1-de",
+      "hsk": 1,
+      "bai": "Bài 4",
+      "han": "的",
+      "pinyin": "de",
+      "title": "Chữ 的 chỉ sở hữu",
+      "desc": "Nối người sở hữu với vật, và khi nào được lược bỏ 的.",
+      "mau": { "han": "我的老师", "pinyin": "wǒ de lǎoshī", "vi": "giáo viên của tôi" },
+      "giaiThich": [
+        "的 đặt giữa người sở hữu và vật, ngược thứ tự tiếng Việt: tiếng Việt nói “sách của tôi”, tiếng Hán nói 我的书 — người sở hữu đứng trước.",
+        "Với người thân và nơi chốn thân thuộc thì thường bỏ 的: 我妈妈, 我们学校."
+      ],
+      "cauTruc": [
+        { "pattern": "Người + 的 + Vật", "note": "Vật của người đó.", "vd": [
+          { "han": "他的手机", "pinyin": "tā de shǒujī", "vi": "điện thoại của anh ấy" }
+        ]},
+        { "pattern": "Người + Người thân", "note": "Quan hệ thân thuộc, bỏ 的.", "vd": [
+          { "han": "我爸爸", "pinyin": "wǒ bàba", "vi": "bố tôi" }
+        ]}
+      ],
+      "luyenTap": [
+        { "han": "这是我___书。", "dapAn": "的", "vi": "Đây là sách của tôi." },
+        { "han": "他___名字是王伟。", "dapAn": "的", "vi": "Tên anh ấy là Vương Vĩ." }
+      ],
+      "faq": [
+        { "hoi": "Bỏ 的 với người thân có bắt buộc không?", "dap": "Không bắt buộc, nói 我的妈妈 vẫn đúng, chỉ là người bản ngữ hay bỏ cho gọn." }
+      ]
+    },
+    {
+      "id": "hsk1-you",
+      "hsk": 1,
+      "bai": "Bài 5",
+      "han": "有",
+      "pinyin": "yǒu",
+      "title": "Câu chữ 有",
+      "desc": "Nói có cái gì, và phủ định bằng 没有.",
+      "mau": { "han": "我有一个哥哥。", "pinyin": "Wǒ yǒu yí ge gēge.", "vi": "Tôi có một anh trai." },
+      "giaiThich": [
+        "有 nói về sở hữu hoặc sự tồn tại.",
+        "Phủ định của 有 luôn là 没有, không bao giờ là 不有. Đây là ngoại lệ duy nhất kiểu này trong tiếng Hán."
+      ],
+      "cauTruc": [
+        { "pattern": "A + 有 + B", "note": "A có B.", "vd": [
+          { "han": "我们有时间。", "pinyin": "Wǒmen yǒu shíjiān.", "vi": "Chúng tôi có thời gian." }
+        ]},
+        { "pattern": "A + 没有 + B", "note": "A không có B.", "vd": [
+          { "han": "他没有钱。", "pinyin": "Tā méiyǒu qián.", "vi": "Anh ấy không có tiền." }
+        ]}
+      ],
+      "luyenTap": [
+        { "han": "我___两个妹妹。", "dapAn": "有", "vi": "Tôi có hai em gái." },
+        { "han": "今天我___课。", "dapAn": "没有", "vi": "Hôm nay tôi không có tiết." }
+      ],
+      "faq": [
+        { "hoi": "Nói 不有 được không?", "dap": "Không bao giờ. Chỉ có 没有." }
+      ]
+    },
+    {
+      "id": "hsk1-liangci",
+      "hsk": 1,
+      "bai": "Bài 6",
+      "han": "量词",
+      "pinyin": "liàngcí",
+      "title": "Lượng từ",
+      "desc": "Giữa số và danh từ phải có lượng từ, không nói thẳng số với danh từ.",
+      "mau": { "han": "三个人", "pinyin": "sān ge rén", "vi": "ba người" },
+      "giaiThich": [
+        "Tiếng Hán bắt buộc chèn lượng từ giữa số và danh từ. Nói 三人 là sai, phải là 三个人.",
+        "个 là lượng từ dùng được rộng nhất, chưa chắc chắn thì dùng 个. Một số danh từ có lượng từ riêng: 本 cho sách, 杯 cho cốc, 口 cho người trong nhà."
+      ],
+      "cauTruc": [
+        { "pattern": "Số + Lượng từ + Danh từ", "note": "Thứ tự cố định.", "vd": [
+          { "han": "两本书", "pinyin": "liǎng běn shū", "vi": "hai quyển sách" },
+          { "han": "一杯茶", "pinyin": "yì bēi chá", "vi": "một cốc trà" }
+        ]}
+      ],
+      "luyenTap": [
+        { "han": "我有三___书。", "dapAn": "本", "vi": "Tôi có ba quyển sách." },
+        { "han": "这儿有五___人。", "dapAn": "个", "vi": "Ở đây có năm người." }
+      ],
+      "faq": [
+        { "hoi": "二 và 两 khác nhau chỗ nào?", "dap": "Đếm số thì dùng 二, đứng trước lượng từ thì dùng 两: 两个人 chứ không nói 二个人." }
+      ]
+    },
+    {
+      "id": "hsk1-nghi-van-dai-tu",
+      "hsk": 1,
+      "bai": "Bài 7",
+      "han": "疑问代词",
+      "pinyin": "yíwèn dàicí",
+      "title": "Từ để hỏi",
+      "desc": "谁, 什么, 哪儿, 几, 多少 — đặt đúng vị trí của câu trả lời.",
+      "mau": { "han": "你去哪儿？", "pinyin": "Nǐ qù nǎr?", "vi": "Bạn đi đâu?" },
+      "giaiThich": [
+        "Quy tắc quan trọng nhất: từ để hỏi đứng đúng chỗ mà câu trả lời sẽ đứng, không đảo lên đầu câu như tiếng Anh. 你去哪儿？ trả lời 我去学校 — cùng một vị trí.",
+        "几 hỏi số nhỏ (dưới 10, có lượng từ theo sau), 多少 hỏi số bất kỳ."
+      ],
+      "cauTruc": [
+        { "pattern": "Chủ ngữ + Động từ + 什么", "note": "Hỏi cái gì.", "vd": [
+          { "han": "你吃什么？", "pinyin": "Nǐ chī shénme?", "vi": "Bạn ăn gì?" }
+        ]},
+        { "pattern": "几 + Lượng từ + Danh từ", "note": "Hỏi mấy, số nhỏ.", "vd": [
+          { "han": "你有几个孩子？", "pinyin": "Nǐ yǒu jǐ ge háizi?", "vi": "Bạn có mấy đứa con?" }
+        ]}
+      ],
+      "luyenTap": [
+        { "han": "你是___？", "dapAn": "谁", "vi": "Bạn là ai?" },
+        { "han": "你家有___口人？", "dapAn": "几", "vi": "Nhà bạn có mấy người?" },
+        { "han": "这个多___钱？", "dapAn": "少", "vi": "Cái này bao nhiêu tiền?" }
+      ],
+      "faq": [
+        { "hoi": "Câu hỏi có từ để hỏi thì cuối câu dùng dấu gì?", "dap": "Vẫn là dấu hỏi, nhưng tuyệt đối không thêm 吗." }
+      ]
+    },
+    {
+      "id": "hsk1-zai-gei",
+      "hsk": 1,
+      "bai": "Bài 12",
+      "han": "在 · 给",
+      "pinyin": "zài · gěi",
+      "title": "在 và 给",
+      "desc": "在 chỉ nơi chốn, 给 chỉ người nhận. Cả hai đứng trước động từ chính.",
+      "mau": { "han": "我在家看书。", "pinyin": "Wǒ zài jiā kàn shū.", "vi": "Tôi đọc sách ở nhà." },
+      "giaiThich": [
+        "Khác tiếng Việt: nơi chốn đứng TRƯỚC động từ, không đứng sau. Tiếng Việt “đọc sách ở nhà”, tiếng Hán 在家看书.",
+        "给 + người rồi mới tới động từ: 给我打电话 — gọi điện cho tôi."
+      ],
+      "cauTruc": [
+        { "pattern": "Chủ ngữ + 在 + Nơi chốn + Động từ", "note": "Làm gì ở đâu.", "vd": [
+          { "han": "他在学校学习。", "pinyin": "Tā zài xuéxiào xuéxí.", "vi": "Anh ấy học ở trường." }
+        ]},
+        { "pattern": "Chủ ngữ + 给 + Người + Động từ", "note": "Làm gì cho ai.", "vd": [
+          { "han": "我给妈妈打电话。", "pinyin": "Wǒ gěi māma dǎ diànhuà.", "vi": "Tôi gọi điện cho mẹ." }
+        ]}
+      ],
+      "luyenTap": [
+        { "han": "我___公司工作。", "dapAn": "在", "vi": "Tôi làm việc ở công ty." },
+        { "han": "他___我买了一本书。", "dapAn": "给", "vi": "Anh ấy mua cho tôi một quyển sách." }
+      ],
+      "faq": [
+        { "hoi": "在 còn nghĩa nào khác không?", "dap": "Có. 在 đứng một mình làm động từ nghĩa là “ở”: 我在家 — tôi ở nhà." }
+      ]
+    },
+    {
+      "id": "hsk1-xing-jiao",
+      "hsk": 1,
+      "bai": "Bài 6+",
+      "han": "姓 · 叫 · 名字",
+      "pinyin": "xìng · jiào · míngzi",
+      "title": "Hỏi họ và tên",
+      "desc": "Phân biệt 姓, 叫, 名字 và cách hỏi lịch sự bằng 贵姓.",
+      "mau": { "han": "您贵姓？", "pinyin": "Nín guìxìng?", "vi": "Xin hỏi quý danh?" },
+      "giaiThich": [
+        "Tên người Trung Quốc có họ trước, tên sau — ngược với cách gọi quen thuộc ở phương Tây nhưng giống tiếng Việt.",
+        "姓 là động từ, nghĩa là “mang họ”: 我姓王. 叫 là “tên gọi là”, dùng cho tên hoặc cả họ tên: 我叫王伟.",
+        "贵姓 là cách hỏi kính trọng. Trả lời 贵姓 thì chỉ nói họ, và không dùng lại chữ 贵 cho mình."
+      ],
+      "cauTruc": [
+        { "pattern": "我姓 + Họ", "note": "Chỉ nói họ.", "vd": [
+          { "han": "我姓阮。", "pinyin": "Wǒ xìng Ruǎn.", "vi": "Tôi họ Nguyễn." }
+        ]},
+        { "pattern": "我叫 + Tên / Họ tên", "note": "Nói tên hoặc cả họ tên.", "vd": [
+          { "han": "我叫阮财。", "pinyin": "Wǒ jiào Ruǎn Cái.", "vi": "Tôi tên Nguyễn Đa Tài." }
+        ]}
+      ],
+      "luyenTap": [
+        { "han": "您贵___？", "dapAn": "姓", "vi": "Xin hỏi quý danh?" },
+        { "han": "我___王伟。", "dapAn": "叫", "vi": "Tôi tên Vương Vĩ." }
+      ],
+      "faq": [
+        { "hoi": "Trả lời 您贵姓？ thế nào cho đúng?", "dap": "Chỉ nói họ: 我姓王. Nói 我贵姓王 là sai vì 贵 là chữ dùng để tôn trọng người khác, không dùng cho mình." }
+      ]
+    }
+  ]
+}
