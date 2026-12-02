@@ -741,6 +741,26 @@ body.cr7-world{background:var(--bg);color:var(--text);font-family:"Segoe UI",Ari
 .gr-faq summary::before{content:'+ ';color:var(--muted)}
 .gr-faq[open] summary::before{content:'– '}
 .gr-faq p{margin:8px 0 0;color:var(--muted)}
+/* ===== Luyện đề ===== */
+.gr-bang{width:100%;border-collapse:collapse;font-size:14px}
+.gr-bang th,.gr-bang td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.gr-bang th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.ex-dau{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;margin-bottom:12px;background:var(--bg)}
+.ex-gio{margin-left:auto;font-size:19px;font-variant-numeric:tabular-nums}
+.ex-kho{margin:10px 0 14px;padding:11px 13px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border)}
+.ex-hang{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ex-cot{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ex-cau{display:grid;grid-template-columns:30px 1fr;gap:10px 12px;padding:14px 0;border-top:1px solid var(--border)}
+.ex-stt{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.ex-de{font-size:19px;margin:8px 0 0}
+.ex-doan{font-size:17px;line-height:1.7;margin:0;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.ex-trong{display:inline-block;min-width:54px;border-bottom:2px solid var(--muted)}
+.ex-chon{text-align:left;font:inherit;color:var(--text);cursor:pointer;padding:9px 13px;border-radius:10px;background:var(--surface);border:2px solid var(--border)}
+.ex-o{font:inherit;color:var(--text);cursor:pointer;padding:7px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--border)}
+.ex-tu{padding:6px 11px;border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);font-size:17px}
+.ex-nghe{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ex-phat{width:38px;height:38px;border:none;border-radius:50%;color:#fff;font-size:14px;cursor:pointer}
+.ex-phat:disabled{opacity:.4;cursor:default}
 /* Tô sáng chữ ngữ pháp trong câu ví dụ, kiểu bút dạ quang gạch trên bảng */
 .gr-to{background:linear-gradient(transparent 80%,var(--gr-mau) 80%,var(--gr-mau) 96%,transparent 96%);padding:0 1px;font-weight:700}
 .gr-vd b,.gr-mau{color:var(--text)}
@@ -5189,6 +5209,298 @@ function veBaiHoc(el, l) {
     el.querySelector('[data-diem]').textContent = `${dung}/${l.luyenTap.length}`;
     if (dung === l.luyenTap.length) { Grammar.mark(l.id); toast('Xong bài ' + l.title, 'success'); }
   };
+}
+
+/* ===== Luyện đề HSK =====
+ * Đề nằm trong dethi.json. Phần Nghe không có file ghi âm: mỗi câu có lời
+ * thoại, giọng tiếng Trung của máy đọc lên.
+ */
+const Exam = {
+  de: null,
+  async load() {
+    if (this.de) return this.de;
+    try { this.de = (await (await fetch('dethi.json')).json()).de || []; }
+    catch { this.de = []; }
+    return this.de;
+  },
+  kq() { return Store.data.settings.examKq || (Store.data.settings.examKq = {}); },
+  luu(id, r) { this.kq()[id] = r; Store.save(); },
+};
+
+/* Đọc thẳng bằng giọng zh, không đi qua Speech của phần từ vựng — ở đó người
+   dùng có thể đang để chế độ đọc pinyin, lời thoại sẽ ra sai. */
+function docHan(text, rate = 1) {
+  try {
+    speechSynthesis.cancel();
+    if (Speech.refresh) Speech.refresh();
+    const u = new SpeechSynthesisUtterance(text);
+    if (Speech.voice) { u.voice = Speech.voice; u.lang = Speech.voice.lang; }
+    else u.lang = 'zh-CN';
+    u.rate = rate;
+    speechSynthesis.speak(u);
+    return true;
+  } catch { return false; }
+}
+
+const soCau = phan => phan.nhom.reduce((n, g) => n + g.cau.length, 0);
+const tongCau = d => d.phan.reduce((n, p) => n + soCau(p), 0);
+const phutRa = p => `${Math.floor(p)}′`;
+
+registerPage({
+  id: 'exam', title: 'Luyện đề', icon: '📝', order: 3.5,
+  async render(el, params = {}) {
+    const all = await Exam.load();
+    if (!all.length) {
+      el.innerHTML = '<section class="card"><h3>Luyện đề</h3><p class="muted">Chưa tải được dethi.json.</p></section>';
+      return;
+    }
+    const d = params.de && all.find(x => x.id === params.de);
+    if (d && params.lam) return veLamBai(el, d, params.lam);
+    if (d) return veChiTietDe(el, d);
+
+    const cap = Number(params.hsk) || 3;
+    const cua = all.filter(x => x.hsk === cap);
+    el.innerHTML = cr7PageBanner('trophy', 'Luyện đề', 'Đề thi thử theo đúng cấu trúc HSK: Nghe, Đọc, Viết, chấm trên thang 300.') + `
+      <div class="gr-loc">${[1,2,3,4,5,6].map(n =>
+        `<button class="gr-tab${n === cap ? ' on' : ''}"${n === cap ? ` style="background:${mauCap(n)}"` : ''} data-hsk="${n}">HSK ${n}</button>`).join('')}</div>
+      ${cua.length ? `<div class="grid-cards">${cua.map(x => {
+        const r = Exam.kq()[x.id];
+        return `<button class="gr-the" data-de="${esc(x.id)}">
+          <div class="gr-dau" style="background:${mauCap(x.hsk)};min-height:118px">
+            <span class="gr-han zh" style="font-size:30px">${esc(x.ten)}</span>
+            <span class="gr-nhan">HSK ${x.hsk} · ${tongCau(x)} câu · ${phutRa(x.phut)}</span>
+          </div>
+          <div class="gr-than">
+            <span class="gr-ten">${r ? `${r.tong}/300 — ${r.tong >= 180 ? 'Đạt' : 'Chưa đạt'}` : 'Chưa làm bài'}</span>
+            <span class="gr-so"><span>${x.phan.map(p => `${p.ten} ${soCau(p)}`).join(' · ')}</span><span aria-hidden="true">→</span></span>
+          </div>
+        </button>`;
+      }).join('')}</div>`
+      : `<section class="card"><p class="muted">HSK ${cap} chưa có đề nào. Thêm vào <b>dethi.json</b> là nó hiện ra đây.</p></section>`}`;
+
+    el.querySelectorAll('[data-hsk]').forEach(b => b.onclick = () => Router.go('exam', { hsk: b.dataset.hsk }));
+    el.querySelectorAll('[data-de]').forEach(b => b.onclick = () => Router.go('exam', { de: b.dataset.de }));
+  },
+});
+
+function veChiTietDe(el, d) {
+  const mau = mauCap(d.hsk);
+  const r = Exam.kq()[d.id];
+  el.innerHTML = `
+    <button class="btn sm" data-back>← Danh sách đề</button>
+    <section class="gr-hero" style="background:${mau}">
+      <div class="gr-han zh" style="font-size:36px">${esc(d.ten)}</div>
+      <p>HSK ${d.hsk}</p>
+    </section>
+    <section class="card">
+      <div class="grid-cards" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">
+        <div><span class="muted small">Tổng thời gian</span><br><b style="font-size:22px">${phutRa(d.phut)}</b></div>
+        <div><span class="muted small">Câu hỏi</span><br><b style="font-size:22px">${tongCau(d)}</b></div>
+        <div><span class="muted small">Điểm tối đa</span><br><b style="font-size:22px">300</b></div>
+        <div><span class="muted small">Điểm đạt</span><br><b style="font-size:22px">180</b></div>
+      </div>
+      ${r ? `<p class="muted small" style="margin-top:12px">Lần trước: <b>${r.tong}/300</b> — ${r.tong >= 180 ? 'Đạt' : 'Chưa đạt'}</p>` : ''}
+    </section>
+    <section class="card">
+      <h3>Chọn chế độ</h3>
+      <div class="gr-loc">
+        <button class="gr-tab on" style="background:${mau}" data-che="thi">Thi thử</button>
+        <button class="gr-tab" data-che="luyen">Luyện tập</button>
+      </div>
+      <p class="muted small" data-mota>Đếm ngược ${phutRa(d.phut)} như thi thật, mỗi lời thoại chỉ nghe được 2 lần.</p>
+      <button class="btn primary" data-start>Bắt đầu làm bài →</button>
+    </section>
+    <section class="card">
+      <h3>Cấu trúc đề thi</h3>
+      <table class="gr-bang"><thead><tr><th>Phần thi</th><th>Dạng câu hỏi</th><th>Số câu</th><th>Thời gian</th><th>Điểm</th></tr></thead>
+      <tbody>${d.phan.map(p => `<tr>
+        <td><b>${esc(p.ten)}</b></td>
+        <td>${p.nhom.map(g => esc(g.ten)).join(' · ')}</td>
+        <td>${soCau(p)} câu</td>
+        <td>${phutRa(p.phut)}</td>
+        <td>${p.diem}</td>
+      </tr>`).join('')}</tbody></table>
+    </section>`;
+
+  let che = 'thi';
+  el.querySelector('[data-back]').onclick = () => Router.go('exam', { hsk: d.hsk });
+  el.querySelectorAll('[data-che]').forEach(b => b.onclick = () => {
+    che = b.dataset.che;
+    el.querySelectorAll('[data-che]').forEach(x => {
+      x.classList.toggle('on', x === b);
+      x.style.background = x === b ? mau : '';
+    });
+    el.querySelector('[data-mota]').textContent = che === 'thi'
+      ? `Đếm ngược ${phutRa(d.phut)} như thi thật, mỗi lời thoại chỉ nghe được 2 lần.`
+      : 'Không đếm ngược, nghe lại bao nhiêu lần cũng được, nộp xong xem đáp án từng câu.';
+  });
+  el.querySelector('[data-start]').onclick = () => Router.go('exam', { de: d.id, lam: che });
+}
+
+function veLamBai(el, d, che) {
+  const mau = mauCap(d.hsk);
+  const thi = che === 'thi';
+  const dap = {};            // id câu -> đáp án đã chọn
+  const daNghe = {};         // id câu -> số lần đã nghe
+  let phanHienTai = 0, conLai = d.phut * 60, dongHo = null, daNop = false;
+
+  const idCau = (pi, gi, ci) => `${pi}.${gi}.${ci}`;
+  const chuCau = s => esc(s).replace(/___/g, '<span class="ex-trong">____</span>');
+
+  function veCau(p, pi, g, gi, c, ci, stt) {
+    const id = idCau(pi, gi, ci);
+    const chon = dap[id];
+    const nut = (ds, kieu) => ds.map((t, i) => `
+      <button class="ex-chon${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}"${chon === i ? ` style="border-color:${mau};background:${mau}1a"` : ''}>
+        <b>${kieu === 'chu' ? String.fromCharCode(65 + i) : i + 1}</b> <span class="zh">${esc(t)}</span>
+      </button>`).join('');
+
+    let than = '';
+    if (g.dang === 'ghep') {
+      than = (c.loi ? ngheHtml(id, c.loi) : `<p class="zh ex-de">${chuCau(c.de)}</p>`) +
+        `<div class="ex-hang">${g.kho.map((t, i) => `
+          <button class="ex-o${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}"${chon === i ? ` style="background:${mau};color:#fff"` : ''}>${String.fromCharCode(65 + i)}</button>`).join('')}</div>`;
+    } else if (g.dang === 'dungsai') {
+      than = ngheHtml(id, c.loi) + `<p class="zh ex-de">${esc(c.nhanDinh)}</p>` +
+        `<div class="ex-hang">${['Đúng', 'Sai'].map((t, i) => `
+          <button class="ex-chon${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}"${chon === i ? ` style="border-color:${mau};background:${mau}1a"` : ''}>${t}</button>`).join('')}</div>`;
+    } else if (g.dang === 'hoithoai') {
+      than = ngheHtml(id, c.loi) + `<p class="zh ex-de">${esc(c.hoi)}</p><div class="ex-cot">${nut(c.lua, 'chu')}</div>`;
+    } else if (g.dang === 'dienTu') {
+      than = `<p class="zh ex-de">${chuCau(c.de)}</p>
+        <div class="ex-hang">${g.kho.map((t, i) => `
+          <button class="ex-chon${chon === i ? ' on' : ''}" data-dap="${id}" data-gt="${i}"${chon === i ? ` style="border-color:${mau};background:${mau}1a"` : ''}><b>${String.fromCharCode(65 + i)}</b> <span class="zh">${esc(t)}</span></button>`).join('')}</div>`;
+    } else if (g.dang === 'doanvan') {
+      than = `${c.doan ? `<p class="zh ex-doan">${esc(c.doan)}</p>` : ''}<p class="zh ex-de">${esc(c.hoi)}</p><div class="ex-cot">${nut(c.lua, 'chu')}</div>`;
+    } else if (g.dang === 'sapxep') {
+      than = `<div class="ex-hang">${c.tu.map(t => `<span class="ex-tu zh">${esc(t)}</span>`).join('')}</div>
+        <input class="input" data-go="${id}" value="${esc(chon || '')}" placeholder="Viết câu hoàn chỉnh">`;
+    } else if (g.dang === 'dienChu') {
+      than = `<p class="zh ex-de">${chuCau(c.de)}</p>
+        <div class="row gap"><span class="muted small">gợi ý: ${esc(c.goi || '')}</span>
+        <input class="input" style="width:110px" data-go="${id}" value="${esc(chon || '')}" placeholder="chữ Hán"></div>`;
+    }
+    return `<div class="ex-cau" data-cau="${id}"><div class="ex-stt" style="background:${mau}">${stt}</div><div class="ex-than">${than}</div></div>`;
+  }
+
+  function ngheHtml(id, loi) {
+    const con = thi ? 2 - (daNghe[id] || 0) : null;
+    return `<div class="ex-nghe">
+      <button class="ex-phat" data-nghe="${id}" data-loi="${esc(loi)}"${thi && con <= 0 ? ' disabled' : ''} style="background:${mau}">▶</button>
+      <span class="muted small" data-conlai="${id}">${thi ? `Còn ${Math.max(0, con)} lần nghe` : 'Nghe không giới hạn'}</span>
+      <select class="input ex-toc" style="width:80px">${[0.75, 0.9, 1, 1.1, 1.25].map(v => `<option value="${v}"${v === 1 ? ' selected' : ''}>${v}x</option>`).join('')}</select>
+    </div>`;
+  }
+
+  function ve() {
+    const p = d.phan[phanHienTai];
+    let stt = 0;
+    el.innerHTML = `
+      <div class="ex-dau">
+        <button class="btn sm" data-thoat>‹ Thoát</button>
+        <div class="gr-loc" style="margin:0">${d.phan.map((x, i) =>
+          `<button class="gr-tab${i === phanHienTai ? ' on' : ''}"${i === phanHienTai ? ` style="background:${mau}"` : ''} data-phan="${i}">${esc(x.ten)}</button>`).join('')}</div>
+        <b class="ex-gio" data-gio>${thi ? gioRa(conLai) : 'Luyện tập'}</b>
+        <button class="btn primary" data-nop>Nộp bài</button>
+      </div>
+      ${p.nhom.map((g, gi) => `
+        <section class="card">
+          <h3>${esc(g.ten)}</h3>
+          ${g.huong ? `<p class="muted small">${esc(g.huong)}</p>` : ''}
+          ${g.kho ? `<div class="ex-kho"><span class="muted small">Kho đáp án chung</span><div class="ex-hang">${g.kho.map((t, i) =>
+            `<span class="ex-o"><b>${String.fromCharCode(65 + i)}</b> <span class="zh">${esc(t)}</span></span>`).join('')}</div></div>` : ''}
+          ${g.cau.map((c, ci) => veCau(p, phanHienTai, g, gi, c, ci, ++stt)).join('')}
+        </section>`).join('')}`;
+
+    el.querySelector('[data-thoat]').onclick = () => { dung(); Router.go('exam', { de: d.id }); };
+    el.querySelectorAll('[data-phan]').forEach(b => b.onclick = () => { phanHienTai = Number(b.dataset.phan); ve(); window.scrollTo(0, 0); });
+    el.querySelector('[data-nop]').onclick = nop;
+    el.querySelectorAll('[data-dap]').forEach(b => b.onclick = () => { dap[b.dataset.dap] = Number(b.dataset.gt); ve(); });
+    el.querySelectorAll('[data-go]').forEach(i => i.oninput = () => { dap[i.dataset.go] = i.value.trim(); });
+    el.querySelectorAll('[data-nghe]').forEach(b => b.onclick = () => {
+      const id = b.dataset.nghe;
+      if (thi && (daNghe[id] || 0) >= 2) return;
+      const toc = Number(b.parentElement.querySelector('.ex-toc').value) || 1;
+      // Bỏ nhãn người nói, thay bằng quãng nghỉ, không thì máy đọc luôn chữ "nam", "nu"
+      const loi = b.dataset.loi.replace(/[男女]\s*[：:]\s*/g, '，').replace(/^，/, '');
+      if (!docHan(loi, toc)) { toast('Máy chưa có giọng tiếng Trung. Cài gói ngôn ngữ Trung trong Windows.', 'warning'); return; }
+      daNghe[id] = (daNghe[id] || 0) + 1;
+      if (thi) {
+        const con = Math.max(0, 2 - daNghe[id]);
+        el.querySelector(`[data-conlai="${id}"]`).textContent = `Còn ${con} lần nghe`;
+        if (!con) b.disabled = true;
+      }
+    });
+  }
+
+  const gioRa = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  function dung() { clearInterval(dongHo); speechSynthesis.cancel(); }
+
+  function nop() {
+    if (daNop) return;
+    daNop = true;
+    dung();
+    const chiTiet = [];
+    let tong = 0;
+    d.phan.forEach((p, pi) => {
+      const n = soCau(p);
+      let dung2 = 0;
+      p.nhom.forEach((g, gi) => g.cau.forEach((c, ci) => {
+        const id = idCau(pi, gi, ci);
+        const ta = dap[id];
+        let ok;
+        if (g.dang === 'dungsai') ok = (ta === 0) === (c.dapAn === true);
+        else if (g.dang === 'sapxep' || g.dang === 'dienChu') {
+          // bỏ dấu câu và khoảng trắng rồi mới so, người học hay quên dấu chấm
+          const gon = s => String(s || '').replace(/[\s，。？！、,.?!]/g, '');
+          // Ghép từ thành câu có khi nhiều thứ tự cùng đúng, dữ liệu ngăn bằng "/"
+          ok = String(c.dapAn).split('/').some(x => gon(ta) === gon(x));
+        } else ok = ta === c.dapAn;
+        if (ok) dung2++;
+        else chiTiet.push({ phan: p.ten, nhom: g.ten, dapAn: dapRa(g, c), cua: cuaRa(g, c, ta) });
+      }));
+      const diem = Math.round(dung2 / n * p.diem);
+      tong += diem;
+      p._diem = diem; p._dung = dung2; p._tong = n;
+    });
+    Exam.luu(d.id, { tong, luc: Date.now(), che });
+    veKetQua(tong, chiTiet);
+  }
+
+  const dapRa = (g, c) => g.dang === 'dungsai' ? (c.dapAn ? 'Đúng' : 'Sai')
+    : g.dang === 'sapxep' || g.dang === 'dienChu' ? c.dapAn
+    : (g.kho || c.lua)[c.dapAn];
+  const cuaRa = (g, c, ta) => ta === undefined || ta === '' ? '(bỏ trống)'
+    : g.dang === 'dungsai' ? (ta === 0 ? 'Đúng' : 'Sai')
+    : typeof ta === 'number' ? (g.kho || c.lua)[ta] : ta;
+
+  function veKetQua(tong, chiTiet) {
+    const dat = tong >= 180;
+    el.innerHTML = `
+      <section class="gr-hero" style="background:${dat ? '#2f9e5e' : '#c0392b'}">
+        <div class="gr-han" style="font-size:52px">${tong}<span style="font-size:26px">/300</span></div>
+        <p>${dat ? 'Đạt — mốc qua là 180' : 'Chưa đạt — cần 180 điểm'}</p>
+      </section>
+      <section class="card"><h3>Từng phần</h3>
+        ${d.phan.map(p => `<div class="setting"><div class="t"><b>${esc(p.ten)}</b><span>${p._dung}/${p._tong} câu đúng</span></div><b>${p._diem}/${p.diem}</b></div>`).join('')}
+      </section>
+      ${chiTiet.length ? `<section class="card"><h3>Câu làm sai (${chiTiet.length})</h3>
+        ${chiTiet.map(x => `<div class="setting"><div class="t"><b class="zh">${esc(x.dapAn)}</b><span>${esc(x.phan)} · ${esc(x.nhom)} — bạn chọn: ${esc(x.cua)}</span></div></div>`).join('')}
+      </section>` : '<section class="card"><p>Đúng hết. Không có câu nào để xem lại.</p></section>'}
+      <div class="row gap"><button class="btn primary" data-lai>Làm lại đề này</button><button class="btn" data-ve>Danh sách đề</button></div>`;
+    el.querySelector('[data-lai]').onclick = () => Router.go('exam', { de: d.id });
+    el.querySelector('[data-ve]').onclick = () => Router.go('exam', { hsk: d.hsk });
+  }
+
+  ve();
+  if (thi) dongHo = setInterval(() => {
+    conLai--;
+    const o = el.querySelector('[data-gio]');
+    if (!o) { dung(); return; }          // người dùng đã rời trang
+    o.textContent = gioRa(conLai);
+    if (conLai <= 0) { toast('Hết giờ, bài được nộp tự động.', 'info'); nop(); }
+  }, 1000);
+  return dung;                            // Router gọi khi rời trang
 }
 
 registerPage({id:'coach',title:'CR7 Coach',icon:'🏆',order:5.5,render:el=>Coach.mount(el)});
