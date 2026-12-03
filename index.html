@@ -5359,6 +5359,9 @@ function docHan(text, rate = 1, xong) {
 const soCau = phan => phan.nhom.reduce((n, g) => n + g.cau.length, 0);
 const tongCau = d => d.phan.reduce((n, p) => n + soCau(p), 0);
 const phutRa = p => `${Math.floor(p)}′`;
+// Thang điểm lấy từ chính đề: HSK 1-2 là 200, HSK 3-6 là 300; mốc đạt luôn là 60%
+const tongDiem = d => d.phan.reduce((n, p) => n + p.diem, 0);
+const mocDat = d => Math.round(tongDiem(d) * 0.6);
 
 // Dải màu từng cấp, lấy đúng theo trang luyện đề của vocapy
 const CAP_GRAD = {
@@ -5436,7 +5439,8 @@ function veDanhSachDe(el, all, cap) {
       <button class="lde-pill" data-ve>‹ Tất cả cấp</button></div>
     ${cua.length ? `<div class="lde-des">${cua.map(x => {
       const r = kq[x.id];
-      const tt = !r ? ['', '📖 Chưa làm bài'] : r.tong >= 180 ? ['dat', `✅ Đạt ${r.tong}/300`] : ['chua', `✍️ ${r.tong}/300`];
+      const T = tongDiem(x), M = mocDat(x);
+      const tt = !r ? ['', '📖 Chưa làm bài'] : r.tong >= M ? ['dat', `✅ Đạt ${r.tong}/${T}`] : ['chua', `✍️ ${r.tong}/${T}`];
       return `<button class="lde-de" data-de="${esc(x.id)}">
         <div class="lde-cov" style="background:linear-gradient(118deg,#ef7420 0%,#ef7420 52%,#fa9d4e 100%)">
           <span class="lde-cw"><span>HSK</span><span class="lde-cn" style="color:#ef7420">${x.hsk}</span></span>
@@ -5465,10 +5469,10 @@ function veChiTietDe(el, d) {
       <div class="lde-g4">
         <div class="lde-box"><span class="lde-bv">${phutRa(d.phut)}</span><span class="lde-bl">Tổng thời gian</span></div>
         <div class="lde-box"><span class="lde-bv">${tongCau(d)}</span><span class="lde-bl">Câu hỏi</span></div>
-        <div class="lde-box"><span class="lde-bv">300</span><span class="lde-bl">Điểm tối đa</span></div>
-        <div class="lde-box"><span class="lde-bv">180</span><span class="lde-bl">Điểm đạt</span></div>
+        <div class="lde-box"><span class="lde-bv">${tongDiem(d)}</span><span class="lde-bl">Điểm tối đa</span></div>
+        <div class="lde-box"><span class="lde-bv">${mocDat(d)}</span><span class="lde-bl">Điểm đạt</span></div>
       </div>
-      ${r ? `<p class="lde-huong" style="margin:12px 0 0">Lần trước: <b>${r.tong}/300</b> — ${r.tong >= 180 ? 'Đạt' : 'Chưa đạt'}</p>` : ''}
+      ${r ? `<p class="lde-huong" style="margin:12px 0 0">Lần trước: <b>${r.tong}/${tongDiem(d)}</b> — ${r.tong >= mocDat(d) ? 'Đạt' : 'Chưa đạt'}</p>` : ''}
     </section>
     <section class="lde-card">
       <div class="lde-mode-row">
@@ -5752,11 +5756,12 @@ function veLamBai(el, d, che) {
     : typeof ta === 'number' ? (g.kho || c.lua)[ta] : ta;
 
   function veKetQua(diemTong, chiTiet) {
-    const dat = diemTong >= 180;
+    const T = tongDiem(d), M = mocDat(d);
+    const dat = diemTong >= M;
     el.innerHTML = `<div class="lde">
       <section class="lde-res" style="background:linear-gradient(135deg,${dat ? '#58cc02,#89e219' : '#ff4b4b,#ff8080'})">
-        <div class="lde-rv">${diemTong}<span>/300</span></div>
-        <p style="margin:8px 0 0;font-weight:700">${dat ? 'Đạt — mốc qua là 180' : 'Chưa đạt — cần 180 điểm'}</p>
+        <div class="lde-rv">${diemTong}<span>/${T}</span></div>
+        <p style="margin:8px 0 0;font-weight:700">${dat ? `Đạt — mốc qua là ${M}` : `Chưa đạt — cần ${M} điểm`}</p>
       </section>
       <section class="lde-card"><h3>Từng phần</h3>
         ${d.phan.map(p => `<div class="lde-line"><span><b>${esc(p.ten)}</b><small>${p._dung}/${p._tong} câu đúng</small></span><b style="color:#ff9600">${p._diem}/${p.diem}</b></div>`).join('')}
