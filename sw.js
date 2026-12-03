@@ -9,7 +9,7 @@
  * chắc chắn nhất.
  * Chỉ đổi AUDIO_VERSION khi thay file trong thư mục audio/.
  */
-const SHELL_VERSION = '56';
+const SHELL_VERSION = '57';
 const AUDIO_VERSION = '1';
 
 const SHELL_CACHE = `tys-shell-v${SHELL_VERSION}`;
